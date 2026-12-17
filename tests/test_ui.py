@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from layz.click_pad import ClickPad, Rect
 from layz.config import Settings
 from layz.controller import Controller, State
+from layz.telegram_api import TelegramError
 from layz.ui.log_buffer import LogBuffer
 from layz.ui.runner import Runner, RunnerError
 from layz.ui.server import create_app
@@ -144,11 +145,44 @@ def click_pad() -> ClickPad:
     return ClickPad()
 
 
+class FakeTelegram:
+    """Stands in for TelegramClient: one bot, messages queued by the test."""
+
+    def __init__(self) -> None:
+        self.tokens: list[str] = []
+        self.pending: list[dict] = []
+        self.sent: list[tuple[int, str]] = []
+        self.refuse_token = False
+
+    def __call__(self, token: str) -> FakeTelegram:
+        self.tokens.append(token)
+        return self
+
+    def get_bot_username(self) -> str:
+        if self.refuse_token:
+            raise TelegramError("getMe failed: 401 Unauthorized")
+        return "layz_maria_bot"
+
+    def get_updates(self, offset: int | None, timeout_seconds: int) -> list[dict]:
+        updates, self.pending = self.pending, []
+        return updates
+
+    def send_message(self, chat_id: int, text: str) -> None:
+        self.sent.append((chat_id, text))
+
+
 @pytest.fixture
-def client(env_path: Path, click_pad: ClickPad) -> TestClient:
+def telegram() -> FakeTelegram:
+    return FakeTelegram()
+
+
+@pytest.fixture
+def client(env_path: Path, click_pad: ClickPad, telegram: FakeTelegram) -> TestClient:
     log_buffer = LogBuffer(10)
     runner = make_runner(env_path, click_pad=click_pad)
-    app = create_app(runner, click_pad, env_path, log_buffer, allowed_hosts={HOST})
+    app = create_app(
+        runner, click_pad, env_path, log_buffer, allowed_hosts={HOST}, telegram_client=telegram
+    )
     with TestClient(app, base_url=f"http://{HOST}") as test_client:
         yield test_client
 
@@ -259,3 +293,65 @@ def test_the_page_confirms_clicks_that_land_on_it(client: TestClient, click_pad:
 
     assert response.status_code == 200
     assert click_pad.wait_for_click_to_land(0)
+
+
+def test_pairing_saves_the_chat_id_of_whoever_sends_the_code(
+    client: TestClient, env_path: Path, telegram: FakeTelegram
+) -> None:
+    env_path.write_text("TELEGRAM_BOT_TOKEN=123:abc\nTELEGRAM_CHAT_ID=\n")
+
+    started = client.post("/api/pairing", headers=PAGE_ORIGIN).json()
+
+    assert telegram.tokens == ["123:abc"]
+    assert started["link"] == f"https://t.me/layz_maria_bot?start={started['code']}"
+    assert started["qr_svg"].startswith("<svg")
+    check = client.post("/api/pairing/check", headers=PAGE_ORIGIN).json()
+    assert check["state"] == "waiting"
+
+    telegram.pending = [
+        {"update_id": 1, "message": {"chat": {"id": 999}, "text": "hello"}},
+        {
+            "update_id": 2,
+            "message": {
+                "chat": {"id": 42, "first_name": "Maria"},
+                "text": f"/start {started['code']}",
+            },
+        },
+    ]
+    check = client.post("/api/pairing/check", headers=PAGE_ORIGIN).json()
+
+    assert check == {"state": "connected", "chat_id": 42, "name": "Maria"}
+    assert "TELEGRAM_CHAT_ID=42\n" in env_path.read_text()
+    assert [chat for chat, _ in telegram.sent] == [42]
+
+
+def test_pairing_needs_a_saved_token(client: TestClient, env_path: Path) -> None:
+    env_path.write_text("TELEGRAM_CHAT_ID=\n")
+
+    response = client.post("/api/pairing", headers=PAGE_ORIGIN)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Save the Telegram bot token first."
+
+
+def test_pairing_reports_a_refused_token(client: TestClient, telegram: FakeTelegram) -> None:
+    telegram.refuse_token = True
+
+    response = client.post("/api/pairing", headers=PAGE_ORIGIN)
+
+    assert response.status_code == 409
+    assert "refused the bot token" in response.json()["detail"]
+
+
+def test_pairing_waits_for_layz_to_stop(client: TestClient) -> None:
+    client.post("/api/start", headers=PAGE_ORIGIN)
+
+    response = client.post("/api/pairing", headers=PAGE_ORIGIN)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Stop LayZ before connecting Telegram."
+    client.post("/api/stop", headers=PAGE_ORIGIN)
+
+
+def test_pairing_check_before_start_is_a_conflict(client: TestClient) -> None:
+    assert client.post("/api/pairing/check", headers=PAGE_ORIGIN).status_code == 409

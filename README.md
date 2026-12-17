@@ -14,8 +14,10 @@ macOS only for now. It can also click, but only on the empty sides of its own pa
    [English](docs/LayZ-Telegram-setup-EN.pdf), [Português](docs/LayZ-Telegram-setup-PT.pdf).
 3. **Configure:** `cp .env.example .env` and paste the token into `TELEGRAM_BOT_TOKEN`, or
    paste it in the page from `make ui` (see [Use](#use)).
-4. **Find your chat id:** send any message to your new bot, then run `make chat-id` and copy
-   the line it prints into `.env`.
+4. **Connect your chat:** on the page from `make ui`, press **Connect Telegram**, open the link
+   or QR code it shows and tap **Start** in Telegram. LayZ saves your chat id by itself.
+   Terminal only? Send any message to your bot, run `make chat-id` and copy the line it prints
+   into `.env`.
 5. **Allow macOS permissions:** in *System Settings → Privacy & Security*, allow your terminal
    (Terminal, iTerm or VS Code) under **Accessibility** (to move the mouse) and
    **Input Monitoring** (for the ESC key). Restart the terminal afterwards.

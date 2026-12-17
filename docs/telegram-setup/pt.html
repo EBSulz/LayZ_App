@@ -12,8 +12,9 @@
 
 <p>O LayZ recebe ordens do seu celular por um bot do Telegram que é seu e só responde a você.
 Neste guia você cria esse bot com o <strong>@BotFather</strong>, a ferramenta do próprio Telegram
-para criar bots. Depois você passa duas coisas para o LayZ: o <strong>token</strong> do bot (a
-senha dele) e o seu <strong>chat ID</strong> (para o bot responder só a você).</p>
+para criar bots. Depois
+você passa o <strong>token</strong> do bot (a senha dele) para o LayZ, e o LayZ acha o seu
+<strong>chat ID</strong> (para o bot responder só a você).</p>
 
 <div class="box info">
   <strong>Você precisa de:</strong> um número de telefone para a conta do Telegram, o app do
@@ -162,42 +163,31 @@ como as respostas do LayZ.</p>
   <figcaption>Ilustração no computador. No celular é a mesma conversa.</figcaption>
 </figure>
 
-<h2><span class="step-number">5</span>Diga oi para o seu bot</h2>
-<p>O seu bot não consegue escrever para você primeiro. Abra a conversa com ele uma vez, para o
-LayZ achar o seu chat ID:</p>
+<h2><span class="step-number">5</span>Conecte o LayZ ao seu Telegram</h2>
+<p>O LayZ acha o seu chat ID sozinho: você só abre o seu bot uma vez, por um link que ele dá.</p>
 <ol>
-  <li>Toque no link que o BotFather mandou (<code>t.me/layz_maria_bot</code>), ou procure o
-      nome de usuário do seu bot.</li>
-  <li>Toque em <strong>Iniciar</strong>, ou mande qualquer mensagem, como <code>oi</code>. O bot
-      ainda não responde, porque o LayZ não está rodando. É normal.</li>
-</ol>
-
-<h2><span class="step-number">6</span>Passe o token e o chat ID para o LayZ</h2>
-<p>No seu Mac, num terminal, dentro da pasta do LayZ:</p>
-<ol>
-  <li>Rode <code>make ui</code> e abra <strong>http://localhost:8765</strong> no navegador.</li>
-  <li>Cole o token em <strong>Telegram bot token</strong> e aperte <strong>Save</strong>.</li>
-  <li>Numa segunda janela do terminal, na mesma pasta, rode <code>make chat-id</code>. Ele mostra
-      o seu chat ID:</li>
-</ol>
-<div class="terminal"><span class="prompt">$</span> make chat-id<br>
-uv run --env-file .env python -m layz.chat_id<br>
-<span class="highlight">TELEGRAM_CHAT_ID=987654321</span>  (Maria)</div>
-<ol start="4">
-  <li>Copie o número (aqui <code>987654321</code>) para <strong>Telegram chat ID</strong> e
-      aperte <strong>Save</strong>.</li>
+  <li>No seu Mac, num terminal dentro da pasta do LayZ, rode <code>make ui</code> e abra
+      <strong>http://localhost:8765</strong> no navegador.</li>
+  <li>Cole o token em <strong>Telegram bot token</strong>.</li>
+  <li>Aperte <strong>Connect Telegram</strong>. A página salva o token e mostra um QR code e um
+      link, que valem por 10 minutos.</li>
+  <li><strong>Celular:</strong> aponte a câmera para o QR code e abra o link no Telegram.
+      <strong>Computador:</strong> clique em <em>open your bot</em>.</li>
+  <li>O Telegram abre o seu bot: toque em <strong>Iniciar</strong>. O bot responde
+      <em>Connected!</em> e a página preenche o <strong>Telegram chat ID</strong> sozinha.</li>
 </ol>
 <figure>
-  <img class="screenshot" src="images/layz-settings.png" alt="A seção Settings da página do LayZ, com o token escondido e o chat ID 987654321.">
-  <figcaption>A página do LayZ, com valores de exemplo.</figcaption>
+  <img class="screenshot" src="images/layz-connect.png" alt="A página do LayZ depois de apertar Connect Telegram: um QR code, um link para abrir o bot e uma mensagem de espera.">
+  <figcaption>A página do LayZ esperando você tocar em Iniciar. Só exemplo: não escaneie este código.</figcaption>
 </figure>
 <div class="box info">
-  <code>make chat-id</code> diz <em>No messages found</em>? Mande outra mensagem para o bot
-  (passo 5) e rode de novo. O LayZ precisa estar parado nessa hora: rodando, ele lê as suas
-  mensagens antes.
+  Sem o botão <strong>Iniciar</strong>, porque você já conversou com o bot? Mande para ele o código
+  que a página mostra (por exemplo <code>Ab3dE6gH9k</code>) como uma mensagem normal.
+  O código é o que protege: se outra pessoa escrever para o seu bot nessa hora, o LayZ não pega a
+  conversa dela.
 </div>
 
-<h2><span class="step-number">7</span>Teste</h2>
+<h2><span class="step-number">6</span>Teste</h2>
 <ol>
   <li>Na página do LayZ, aperte <strong>Start</strong>.</li>
   <li>O seu bot manda <em>LayZ started</em>, com os comandos.</li>
@@ -229,8 +219,14 @@ uv run --env-file .env python -m layz.chat_id<br>
           <strong>Log</strong>, no fim da página, mostra os erros do Telegram.</td></tr>
   <tr><td>O BotFather diz que o nome de usuário já existe ou é inválido.</td>
       <td>Escolha outro que termine em <code>bot</code>, só com letras, números e _.</td></tr>
-  <tr><td><code>make chat-id</code> não acha mensagens.</td>
-      <td>Pare o LayZ, mande uma mensagem para o bot e rode <code>make chat-id</code> de novo.</td></tr>
+  <tr><td>O Connect Telegram pede para parar o LayZ.</td>
+      <td>Aperte Stop antes: rodando, o LayZ lê as mensagens do bot.</td></tr>
+  <tr><td>A página continua esperando depois que você tocou em Iniciar.</td>
+      <td>Mande para o bot, como mensagem, o código que a página mostra. Se o código expirou,
+          aperte Connect Telegram de novo.</td></tr>
+  <tr><td>Você usa o LayZ só pelo terminal (<code>make run</code>).</td>
+      <td>Mande uma mensagem para o bot, rode <code>make chat-id</code> e copie o número para o
+          <code>.env</code>.</td></tr>
   <tr><td>Outra pessoa escreve para o seu bot.</td>
       <td>Nada acontece: o bot ignora todas as conversas, menos a sua.</td></tr>
   <tr><td>O token vazou.</td>

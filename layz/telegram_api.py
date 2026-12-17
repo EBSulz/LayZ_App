@@ -10,7 +10,7 @@ class TelegramError(Exception):
 
 
 class TelegramClient:
-    """Minimal client for the two Bot API methods LayZ needs."""
+    """Minimal client for the few Bot API methods LayZ needs."""
 
     def __init__(self, token: str, session: requests.Session | None = None) -> None:
         self._token = token
@@ -22,6 +22,9 @@ class TelegramClient:
             params["offset"] = offset
         # The HTTP timeout must outlast Telegram's long-poll wait.
         return self._call("getUpdates", params, http_timeout=timeout_seconds + 10)
+
+    def get_bot_username(self) -> str:
+        return self._call("getMe", {}, http_timeout=10)["username"]
 
     def send_message(self, chat_id: int, text: str) -> None:
         self._call("sendMessage", {"chat_id": chat_id, "text": text}, http_timeout=10)

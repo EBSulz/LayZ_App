@@ -54,6 +54,15 @@
   }
   [aria-invalid="true"] { border-color: var(--bad); }
   .with-button { display: flex; gap: 8px; }
+  .with-button button { white-space: nowrap; }
+  #pairing {
+    display: flex; gap: 16px; align-items: center; padding: 12px; border-radius: 8px;
+    background: var(--bg); border: 1px solid var(--line);
+  }
+  #pairing[hidden] { display: none; }
+  #pairing-qr svg { display: block; background: #fff; border-radius: 6px; }
+  #pairing p { margin: 0 0 6px; }
+  a { color: var(--accent); }
   .row label { grid-template-rows: auto 1fr auto auto; }
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
   pre {
@@ -95,10 +104,26 @@
         <span class="field-error" data-for="TELEGRAM_BOT_TOKEN"></span>
       </label>
       <label>Telegram chat ID
-        <span class="hint">Your own chat; the bot ignores everyone else. Find it with <code>make chat-id</code>.</span>
-        <input name="TELEGRAM_CHAT_ID" inputmode="numeric" autocomplete="off">
+        <span class="hint">Your own chat; the bot ignores everyone else. Press Connect Telegram to
+          fill it in.</span>
+        <span class="with-button">
+          <input name="TELEGRAM_CHAT_ID" inputmode="numeric" autocomplete="off">
+          <button type="button" id="connect-telegram">Connect Telegram</button>
+        </span>
         <span class="field-error" data-for="TELEGRAM_CHAT_ID"></span>
       </label>
+      <div id="pairing" hidden aria-live="polite">
+        <div id="pairing-qr"></div>
+        <div>
+          <p><strong>On your phone:</strong> scan this code with the camera and tap
+            <strong>Start</strong> in Telegram.</p>
+          <p><strong>On this computer:</strong> <a id="pairing-link" target="_blank" rel="noopener">open
+            your bot</a> and tap <strong>Start</strong>.</p>
+          <p class="hint">No Start button? Send <code id="pairing-code"></code> to
+            <span id="pairing-bot"></span>.</p>
+          <p id="pairing-status" class="hint"></p>
+        </div>
+      </div>
       <div class="row">
         <label>Stop at
           <span class="hint">LayZ stops by itself after this time.</span>
@@ -214,8 +239,7 @@
     for (const [name, value] of Object.entries(settings)) form.elements[name].value = value;
   }
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  async function saveSettings() {
     const values = Object.fromEntries(new FormData(form));
     const { ok, data } = await callApi("PUT", "/api/settings", values);
     const errors = ok ? {} : data.errors || {};
@@ -226,6 +250,60 @@
       );
     }
     showMessage("settings-message", ok ? data.message : "Fix the fields marked in red.", !ok);
+    return ok;
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveSettings();
+  });
+
+  // Pairing: the bot finds the owner's chat by a one-time code sent through Telegram.
+  const pairingPanel = document.getElementById("pairing");
+  let pairingTimer = null;
+
+  function showPairingStatus(text) {
+    document.getElementById("pairing-status").textContent = text;
+  }
+
+  async function checkPairing() {
+    const { ok, data } = await callApi("POST", "/api/pairing/check");
+    if (!ok) {
+      clearInterval(pairingTimer);
+      return showPairingStatus(data.detail);
+    }
+    if (data.state === "connected") {
+      clearInterval(pairingTimer);
+      pairingPanel.hidden = true;
+      form.elements.TELEGRAM_CHAT_ID.value = data.chat_id;
+      const who = data.name ? ` to ${data.name}` : "";
+      showMessage("settings-message", `Telegram connected${who}. Chat ID saved.`);
+    } else if (data.state === "expired") {
+      clearInterval(pairingTimer);
+      showPairingStatus("The code expired. Press Connect Telegram again.");
+    } else {
+      showPairingStatus(data.warning
+        ? `Waiting for Telegram… (${data.warning})`
+        : "Waiting for you to tap Start in Telegram…");
+    }
+  }
+
+  document.getElementById("connect-telegram").addEventListener("click", async () => {
+    // Pairing reads the saved token, so save what is on the form first.
+    if (!(await saveSettings())) return;
+    const { ok, data } = await callApi("POST", "/api/pairing");
+    if (!ok) {
+      pairingPanel.hidden = true;
+      return showMessage("settings-message", data.detail, true);
+    }
+    document.getElementById("pairing-qr").innerHTML = data.qr_svg;
+    document.getElementById("pairing-link").href = data.link;
+    document.getElementById("pairing-code").textContent = data.code;
+    document.getElementById("pairing-bot").textContent = data.bot;
+    showPairingStatus(`Waiting for you to tap Start in Telegram… The code works for ${data.expires_in_minutes} minutes.`);
+    pairingPanel.hidden = false;
+    clearInterval(pairingTimer);
+    pairingTimer = setInterval(checkPairing, POLL_MS);
   });
 
   document.getElementById("toggle-token").addEventListener("click", (event) => {

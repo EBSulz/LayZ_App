@@ -9,6 +9,7 @@ dependencies = [
     "pynput>=1.8.2",
     "pyobjc-framework-quartz>=12.0; sys_platform == 'darwin'",
     "requests>=2.32",
+    "segno>=1.6.6",
     "uvicorn>=0.58.0",
 ]
 

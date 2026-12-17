@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Collection
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import segno
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
@@ -9,8 +10,10 @@ from pydantic import BaseModel
 from layz.click_pad import ClickPad, Rect
 from layz.config import SETTING_DEFAULTS, find_invalid_settings, with_defaults
 from layz.env_file import read_env_file, write_env_file
+from layz.telegram_api import TelegramClient, TelegramError
 from layz.timezones import timezone_choices
 from layz.ui.log_buffer import LogBuffer
+from layz.ui.pairing import CODE_LIFETIME_SECONDS, Pairing, new_pairing_code
 from layz.ui.runner import Runner, RunnerError
 
 INDEX_HTML = Path(__file__).with_name("index.html")
@@ -45,7 +48,10 @@ def create_app(
     env_path: Path,
     log_buffer: LogBuffer,
     allowed_hosts: Collection[str],
+    telegram_client: Callable[[str], TelegramClient] = TelegramClient,
 ) -> FastAPI:
+    pairings: dict[str, Pairing] = {}  # At most one, under "current".
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
@@ -109,6 +115,46 @@ def create_app(
     def click_landed(click: ClickLanded) -> dict[str, str]:
         click_pad.confirm_click(click.x, click.y)
         return {"message": "Noted."}
+
+    @app.post("/api/pairing")
+    def start_pairing() -> JSONResponse:
+        if runner.is_active:
+            # A running LayZ reads the bot's messages itself, so the code would never show up here.
+            return JSONResponse({"detail": "Stop LayZ before connecting Telegram."}, 409)
+        token = read_env_file(env_path).get("TELEGRAM_BOT_TOKEN", "").strip()
+        if not token:
+            return JSONResponse({"detail": "Save the Telegram bot token first."}, 409)
+        client = telegram_client(token)
+        try:
+            bot_username = client.get_bot_username()
+        except TelegramError as error:
+            return JSONResponse({"detail": f"Telegram refused the bot token. {error}"}, 409)
+        code = new_pairing_code()
+        pairing = Pairing(client, bot_username, code)
+        pairings["current"] = pairing
+        return JSONResponse(
+            {
+                "link": pairing.link,
+                "code": code,
+                "bot": f"@{bot_username}",
+                "qr_svg": segno.make(pairing.link, error="m").svg_inline(scale=5, border=2),
+                "expires_in_minutes": CODE_LIFETIME_SECONDS // 60,
+            }
+        )
+
+    @app.post("/api/pairing/check")
+    def check_pairing() -> JSONResponse:
+        pairing = pairings.get("current")
+        if pairing is None:
+            return JSONResponse({"detail": "Press Connect Telegram first."}, 409)
+        try:
+            status = pairing.check()
+        except TelegramError as error:
+            return JSONResponse({"state": "waiting", "warning": str(error)})
+        if status.state == "connected":
+            write_env_file(env_path, {"TELEGRAM_CHAT_ID": str(status.chat_id)})
+            del pairings["current"]
+        return JSONResponse({"state": status.state, "chat_id": status.chat_id, "name": status.name})
 
     def run_action(action: Callable[[], str]) -> JSONResponse:
         try:
