@@ -110,10 +110,21 @@ def test_runner_refuses_a_second_start(env_path: Path) -> None:
     runner.shutdown("test", timeout=1)
 
 
-def test_runner_refuses_to_start_with_missing_settings(tmp_path: Path) -> None:
+def test_runner_starts_without_telegram(tmp_path: Path) -> None:
     runner = make_runner(tmp_path / ".env")
 
-    with pytest.raises(RunnerError, match="TELEGRAM_BOT_TOKEN"):
+    runner.start()
+
+    assert runner.status()["state"] == "running"
+    runner.shutdown("test", timeout=1)
+
+
+def test_runner_refuses_to_start_with_half_a_telegram_setup(tmp_path: Path) -> None:
+    env_path = tmp_path / ".env"
+    env_path.write_text("TELEGRAM_BOT_TOKEN=123:abc\n")
+    runner = make_runner(env_path)
+
+    with pytest.raises(RunnerError, match="TELEGRAM_CHAT_ID is missing"):
         runner.start()
 
 

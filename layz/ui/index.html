@@ -24,6 +24,12 @@
   header { display: flex; align-items: center; justify-content: space-between; }
   h1 { margin: 0; font-size: 26px; }
   h2 { margin: 0 0 14px; font-size: 17px; }
+  fieldset {
+    margin: 0; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 10px;
+    display: grid; gap: 16px;
+  }
+  legend { padding: 0 6px; font-weight: 600; }
+  fieldset > .hint { margin: -8px 0 0; }
   section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
   .pill {
     padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
@@ -95,35 +101,41 @@
   <section aria-labelledby="settings-title">
     <h2 id="settings-title">Settings</h2>
     <form id="settings">
-      <label>Telegram bot token
-        <span class="hint">From @BotFather in Telegram (/newbot).</span>
-        <span class="with-button">
-          <input name="TELEGRAM_BOT_TOKEN" type="password" autocomplete="off" spellcheck="false">
-          <button type="button" id="toggle-token" aria-pressed="false">Show</button>
-        </span>
-        <span class="field-error" data-for="TELEGRAM_BOT_TOKEN"></span>
-      </label>
-      <label>Telegram chat ID
-        <span class="hint">Your own chat; the bot ignores everyone else. Press Connect Telegram to
-          fill it in.</span>
-        <span class="with-button">
-          <input name="TELEGRAM_CHAT_ID" inputmode="numeric" autocomplete="off">
-          <button type="button" id="connect-telegram">Connect Telegram</button>
-        </span>
-        <span class="field-error" data-for="TELEGRAM_CHAT_ID"></span>
-      </label>
-      <div id="pairing" hidden aria-live="polite">
-        <div id="pairing-qr"></div>
-        <div>
-          <p><strong>On your phone:</strong> scan this code with the camera and tap
-            <strong>Start</strong> in Telegram.</p>
-          <p><strong>On this computer:</strong> <a id="pairing-link" target="_blank" rel="noopener">open
-            your bot</a> and tap <strong>Start</strong>.</p>
-          <p class="hint">No Start button? Send <code id="pairing-code"></code> to
-            <span id="pairing-bot"></span>.</p>
-          <p id="pairing-status" class="hint"></p>
+      <fieldset>
+        <legend>Phone control with Telegram (optional)</legend>
+        <p class="hint">Without it, LayZ runs from this page only: Start, Pause and Stop here, or
+          ESC on the keyboard. With it, you can also pause, resume and stop from your phone.
+          Leave both fields empty to skip it.</p>
+        <label>Telegram bot token
+          <span class="hint">From @BotFather in Telegram (/newbot).</span>
+          <span class="with-button">
+            <input name="TELEGRAM_BOT_TOKEN" type="password" autocomplete="off" spellcheck="false">
+            <button type="button" id="toggle-token" aria-pressed="false">Show</button>
+          </span>
+          <span class="field-error" data-for="TELEGRAM_BOT_TOKEN"></span>
+        </label>
+        <label>Telegram chat ID
+          <span class="hint">Your own chat; the bot ignores everyone else. Press Connect Telegram to
+            fill it in.</span>
+          <span class="with-button">
+            <input name="TELEGRAM_CHAT_ID" inputmode="numeric" autocomplete="off">
+            <button type="button" id="connect-telegram">Connect Telegram</button>
+          </span>
+          <span class="field-error" data-for="TELEGRAM_CHAT_ID"></span>
+        </label>
+        <div id="pairing" hidden aria-live="polite">
+          <div id="pairing-qr"></div>
+          <div>
+            <p><strong>On your phone:</strong> scan this code with the camera and tap
+              <strong>Start</strong> in Telegram.</p>
+            <p><strong>On this computer:</strong> <a id="pairing-link" target="_blank" rel="noopener">open
+              your bot</a> and tap <strong>Start</strong>.</p>
+            <p class="hint">No Start button? Send <code id="pairing-code"></code> to
+              <span id="pairing-bot"></span>.</p>
+            <p id="pairing-status" class="hint"></p>
+          </div>
         </div>
-      </div>
+      </fieldset>
       <div class="row">
         <label>Stop at
           <span class="hint">LayZ stops by itself after this time.</span>
