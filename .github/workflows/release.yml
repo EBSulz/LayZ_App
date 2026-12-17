@@ -14,7 +14,8 @@ jobs:
     runs-on: macos-latest  # Apple silicon, like the app.
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv publishes full version tags only, no moving v10 tag.
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Check that the tag matches the version
         run: |
           version=$(uv run --no-project python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
