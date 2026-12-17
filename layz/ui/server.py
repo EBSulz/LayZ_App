@@ -3,8 +3,9 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import segno
-from fastapi import FastAPI, Request, Response
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from layz.click_pad import ClickPad, Rect
@@ -15,8 +16,16 @@ from layz.timezones import timezone_choices
 from layz.ui.log_buffer import LogBuffer
 from layz.ui.pairing import CODE_LIFETIME_SECONDS, Pairing, new_pairing_code
 from layz.ui.runner import Runner, RunnerError
+from layz.ui.site import (
+    DOCS_DIR,
+    MANUALS,
+    MANUALS_DIR,
+    STATIC_DIR,
+    Manual,
+    manual_page,
+    site_page,
+)
 
-INDEX_HTML = Path(__file__).with_name("index.html")
 SHUTDOWN_TIMEOUT_SECONDS = 15
 SAFE_METHODS = {"GET", "HEAD"}
 
@@ -74,8 +83,35 @@ def create_app(
         return await call_next(request)
 
     @app.get("/", response_class=HTMLResponse)
-    def index() -> str:
-        return INDEX_HTML.read_text()
+    def home() -> str:
+        return site_page("home.html", "home")
+
+    @app.get("/app", response_class=HTMLResponse)
+    def control_panel() -> str:
+        return site_page("app.html", "app")
+
+    @app.get("/manuais", response_class=HTMLResponse)
+    def manuals() -> str:
+        return site_page("manuals.html", "manuals")
+
+    # Before /manuais/{slug}, which would match these paths too.
+    @app.get("/manuais/guide.css")
+    def manual_styles() -> FileResponse:
+        return FileResponse(MANUALS_DIR / "guide.css", media_type="text/css")
+
+    @app.get("/manuais/{slug}.pdf")
+    def manual_pdf(slug: str) -> FileResponse:
+        manual = find_manual(slug)
+        return FileResponse(
+            DOCS_DIR / manual.pdf, media_type="application/pdf", filename=manual.pdf
+        )
+
+    @app.get("/manuais/{slug}", response_class=HTMLResponse)
+    def manual(slug: str) -> str:
+        return manual_page(find_manual(slug))
+
+    app.mount("/manuais/images", StaticFiles(directory=MANUALS_DIR / "images"), name="images")
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     @app.get("/api/settings")
     def get_settings() -> dict[str, str]:
@@ -179,3 +215,9 @@ def create_app(
         return run_action(lambda: runner.stop("Stop button in the UI"))
 
     return app
+
+
+def find_manual(slug: str) -> Manual:
+    if slug not in MANUALS:
+        raise HTTPException(404, "No such manual.")
+    return MANUALS[slug]

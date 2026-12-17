@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayZ: cliques</title>
+<link rel="stylesheet" href="guide.css">
+<style>
+  /* A sketch of the control panel in a browser window, with the click areas marked. */
+  .page-sketch {
+    width: 100%; max-width: 560px; margin: 0 auto; border: 1px solid #a8a29e; border-radius: 10px;
+    overflow: hidden; background: #f5f5f4; font-size: 8.5pt;
+  }
+  .page-sketch .titlebar { display: flex; gap: 6px; padding: 7px 10px; background: #d6d3d1; }
+  .page-sketch .titlebar span { width: 10px; height: 10px; border-radius: 50%; background: #fff; opacity: 0.8; }
+  .page-sketch .topbar {
+    display: flex; justify-content: space-between; padding: 6px 12px; background: #fff;
+    border-bottom: 1px solid #e7e5e4; font-weight: 600;
+  }
+  .page-sketch .body { display: grid; grid-template-columns: 1fr 2.2fr 1fr; gap: 0; height: 250px; }
+  .page-sketch .content {
+    margin: 10px 0; background: #fff; border: 1px solid #e7e5e4; border-radius: 6px; padding: 10px;
+    color: #57534e;
+  }
+  .page-sketch .content div { height: 7px; border-radius: 4px; background: #e7e5e4; margin: 8px 0; }
+  .page-sketch .side { position: relative; }
+  .page-sketch .zone {
+    position: absolute; inset: 24px 12px 56px; border: 2px dashed #2563eb; border-radius: 6px;
+    background: repeating-linear-gradient(45deg, rgba(37, 99, 235, 0.12) 0 6px, transparent 6px 12px);
+    display: grid; place-items: center; text-align: center; color: #1d4ed8; font-weight: 600;
+  }
+  .page-sketch .no-zone {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 44px; display: grid; place-items: center;
+    color: #78716c; border-top: 1px dotted #a8a29e; font-size: 7.5pt;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>LayZ: cliques</h1>
+<p class="manual-actions screen-only"><a href="/manuais/cliques.pdf">Baixar PDF</a></p>
+<p class="subtitle">Onde, quanto e quando o LayZ clica, e o que fazer quando ele pula um clique.</p>
+
+<p>Algumas empresas medem atividade em cliques, não só em movimento do mouse. Por isso o LayZ
+também clica. Para nunca apertar nada importante, ele clica <strong>só nas laterais vazias do
+próprio Painel</strong>, e confere antes e depois de cada clique.</p>
+
+<h2>Onde ele clica</h2>
+<p>Nas duas faixas vazias à esquerda e à direita do conteúdo do Painel. A própria página mede
+essas faixas a cada 2 segundos, então elas acompanham o tamanho do monitor e da janela e a
+posição da janela, até num segundo monitor. Ficam de fora:</p>
+<ul>
+  <li>a barra do topo, com os links do site, e uma margem logo abaixo dela;</li>
+  <li>uma margem nas bordas da janela;</li>
+  <li>o pé da janela, onde o Dock pode aparecer;</li>
+  <li>a coluna do meio, com os botões e os campos.</li>
+</ul>
+<figure>
+  <div class="page-sketch">
+    <div class="titlebar"><span></span><span></span><span></span></div>
+    <div class="topbar"><span>LayZ</span><span>Início · Painel · Manuais</span></div>
+    <div class="body">
+      <div class="side"><div class="zone">clica<br>aqui</div><div class="no-zone">sem cliques (Dock)</div></div>
+      <div class="content">Painel
+        <div></div><div style="width:70%"></div><div style="width:85%"></div>
+        <div></div><div style="width:60%"></div><div style="width:90%"></div><div style="width:40%"></div>
+      </div>
+      <div class="side"><div class="zone">clica<br>aqui</div><div class="no-zone">sem cliques (Dock)</div></div>
+    </div>
+  </div>
+  <figcaption>Ilustração: as faixas tracejadas são onde o LayZ clica.</figcaption>
+</figure>
+<div class="box info">
+  <strong>Janela larga o bastante.</strong> A coluna do meio tem até 760 pixels. Para sobrar
+  espaço dos dois lados, deixe a janela com uns 950 pixels de largura ou mais. Num notebook,
+  maximize a janela.
+</div>
+
+<h2>Quanto ele clica</h2>
+<p>Em <strong>Cliques por hora</strong>, no Painel: de 0 a 600, e o padrão é 200. Com 0, o LayZ
+não clica. Embaixo do campo, o Painel mostra o intervalo médio: com 200 por hora, um clique a
+cada 18 segundos, em média.</p>
+<p>O intervalo nunca é igual. Ele segue uma distribuição normal em torno da média, com desvio
+de 30% da média, como o ritmo de uma pessoa, e nunca fica abaixo de 1 segundo.</p>
+<table>
+  <tr><th>Cliques por hora</th><th>Intervalo médio</th><th>A maioria dos intervalos (2 em cada 3)</th></tr>
+  <tr><td>100</td><td>36 s</td><td>de 25 a 47 s</td></tr>
+  <tr><td>200 (padrão)</td><td>18 s</td><td>de 13 a 23 s</td></tr>
+  <tr><td>300</td><td>12 s</td><td>de 8 a 16 s</td></tr>
+  <tr><td>600 (máximo)</td><td>6 s</td><td>de 4 a 8 s</td></tr>
+</table>
+<p>O LayZ clica entre um movimento do mouse e o próximo, e cada movimento leva de 1 a 8
+segundos. Por isso o clique sai um pouco depois da hora marcada, e com muitos cliques por hora
+o total real fica um pouco abaixo do configurado.</p>
+
+<h2>Quando ele clica</h2>
+<p>Os cliques só acontecem quando dá para clicar com segurança. Antes de cada clique, o LayZ
+confere tudo isto:</p>
+<ol>
+  <li>O LayZ foi iniciado pelo Painel (o <code>make run</code> nunca clica).</li>
+  <li>A aba do Painel está aberta e visível, e mandou as medidas há menos de 6 segundos.</li>
+  <li>O zoom do navegador está em 100%.</li>
+  <li>Sobra espaço vazio dos lados.</li>
+  <li>Naquele ponto exato da tela, a janela da frente é a do Painel. O LayZ pergunta ao macOS
+      antes de mover o mouse e de novo antes de clicar.</li>
+</ol>
+<p>Depois do clique, o Painel confirma que o recebeu. Se faltar qualquer coisa, o LayZ
+<strong>pula o clique</strong> e diz o motivo na seção Controle; o mouse continua se mexendo.
+Os cliques voltam sozinhos quando o problema some. Um clique pulado não é compensado depois.</p>
+<div class="box warn">
+  <strong>Se um clique não chegar ao Painel</strong>, o LayZ desliga os cliques até o próximo
+  <em>Iniciar</em>, para não arriscar clicar em outro lugar. Ele avisa no Painel e, com o
+  Telegram ligado, no celular.
+</div>
+
+<h2>O que o Painel mostra</h2>
+<p>As mensagens dos cliques aparecem em inglês, na seção Controle, embaixo do estado.</p>
+<table>
+  <tr><th>Mensagem</th><th>O que quer dizer</th><th>O que fazer</th></tr>
+  <tr><td><code>Clicks on: about 200 per hour. 12 so far, last at 10:41.</code></td>
+      <td>Tudo certo.</td><td>Nada.</td></tr>
+  <tr><td><code>Skipped a click: the LayZ tab is hidden.</code></td>
+      <td>Outra aba está na frente, ou a janela está minimizada.</td>
+      <td>Volte para a aba do Painel.</td></tr>
+  <tr><td><code>Skipped a click: the LayZ page is not open.</code></td>
+      <td>O Painel não manda medidas há mais de 6 segundos: aba fechada, ou você está em outra
+          página do site.</td>
+      <td>Abra o Painel.</td></tr>
+  <tr><td><code>Skipped a click: the browser zoom is not 100%.</code></td>
+      <td>O zoom da página mudou.</td>
+      <td>Aperte <strong>Cmd+0</strong> no Painel.</td></tr>
+  <tr><td><code>Skipped a click: the LayZ window is too narrow; make it wider.</code></td>
+      <td>Não sobra espaço vazio dos lados.</td>
+      <td>Alargue a janela.</td></tr>
+  <tr><td><code>Skipped a click: another window covers the LayZ page.</code></td>
+      <td>Outra janela está por cima do Painel no ponto do clique.</td>
+      <td>Traga a janela do Painel para a frente, ou afaste a outra janela.</td></tr>
+  <tr><td><code>Clicks turned off: a click did not reach the LayZ page.</code></td>
+      <td>Um clique foi feito, mas o Painel não o recebeu.</td>
+      <td>Aperte <strong>Parar</strong> e <strong>Iniciar</strong>.</td></tr>
+</table>
+
+<h2>Dicas</h2>
+<ul>
+  <li>Tem um segundo monitor? Deixe o Painel lá: nenhuma janela fica por cima dele, e ele não
+      atrapalha o seu trabalho.</li>
+  <li>Você pode clicar nas laterais do Painel também. O LayZ só conta os cliques dele.</li>
+  <li>Não precisa de cliques? Ponha 0 em <strong>Cliques por hora</strong>. O mouse continua
+      se mexendo.</li>
+</ul>
+
+</main>
+</body>
+</html>

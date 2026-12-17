@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayZ: primeiros passos</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<main>
+
+<h1>LayZ: primeiros passos</h1>
+<p class="manual-actions screen-only"><a href="/manuais/primeiros-passos.pdf">Baixar PDF</a></p>
+<p class="subtitle">Do zero ao LayZ rodando no seu Mac. Cerca de 5 minutos.</p>
+
+<p>O LayZ mantém o seu Mac ativo, e você <em>Disponível</em> no Teams: ele desliza o mouse pelo
+meio da tela e clica nas laterais vazias da própria página. Você comanda tudo pelo
+<strong>Painel</strong>, uma página que abre no navegador do seu Mac. Pelo celular também, se
+quiser: veja o manual do Telegram.</p>
+
+<div class="box info">
+  <strong>Você precisa de:</strong> um Mac, a pasta do LayZ, o
+  <a href="https://docs.astral.sh/uv/">uv</a> instalado, um terminal (Terminal, iTerm ou o do
+  VS Code) e o Google Chrome ou outro navegador.
+</div>
+
+<h2><span class="step-number">1</span>Instale</h2>
+<p>No terminal, dentro da pasta do LayZ, rode:</p>
+<div class="terminal"><span class="prompt">$</span> make install</div>
+<p>Só é preciso uma vez, e de novo quando o LayZ for atualizado.</p>
+
+<h2><span class="step-number">2</span>Dê as permissões do macOS</h2>
+<p>O macOS só deixa um app mexer no mouse e ler o teclado com a sua permissão. A permissão vai
+para o app do <strong>terminal</strong> onde você roda o LayZ, porque é ele que roda o LayZ.</p>
+<ol>
+  <li>Abra <strong>Ajustes do Sistema → Privacidade e Segurança</strong>.</li>
+  <li>Em <strong>Acessibilidade</strong>, ligue o seu terminal. Sem isso, o mouse não se mexe.</li>
+  <li>Em <strong>Monitoramento de Entrada</strong>, ligue o seu terminal também. Sem isso, o ESC
+      não para o LayZ.</li>
+  <li>Feche o terminal e abra de novo. A permissão só vale depois disso.</li>
+</ol>
+<table>
+  <tr><th>Permissão</th><th>Para quê</th><th>Sem ela</th></tr>
+  <tr><td>Acessibilidade</td><td>Mover o mouse e clicar.</td><td>O LayZ roda, mas o mouse fica
+      parado.</td></tr>
+  <tr><td>Monitoramento de Entrada</td><td>Ouvir a tecla ESC.</td><td>O ESC não para o LayZ. Os
+      botões do Painel continuam funcionando.</td></tr>
+</table>
+
+<h2><span class="step-number">3</span>Abra o Painel</h2>
+<div class="terminal"><span class="prompt">$</span> make ui<br>LayZ UI: open http://localhost:8765 in your browser. Ctrl+C quits.</div>
+<p>Abra <strong>http://localhost:8765</strong> no navegador e clique em <strong>Painel</strong>,
+no topo. A página só abre neste Mac: nenhum outro aparelho chega nela. Deixe o terminal aberto
+enquanto usa o LayZ.</p>
+
+<h2><span class="step-number">4</span>Ajuste e salve</h2>
+<table>
+  <tr><th>Campo</th><th>O que faz</th><th>Padrão</th></tr>
+  <tr><td>Parar às</td><td>A hora em que o LayZ para sozinho.</td><td>18:00</td></tr>
+  <tr><td>Minutos extras aleatórios</td><td>Ele para num minuto sorteado entre <em>Parar às</em>
+      e <em>Parar às</em> mais estes minutos. Com 18:00 e 30, para entre 18:00 e 18:29.</td>
+      <td>30</td></tr>
+  <tr><td>Fuso horário</td><td>Em que fuso vale o <em>Parar às</em>. O horário de verão segue a
+      cidade.</td><td>Lisboa</td></tr>
+  <tr><td>Cliques por hora</td><td>A média de cliques. De 0 a 600; 0 desliga. Veja o manual
+      de cliques.</td><td>200</td></tr>
+</table>
+<p>Aperte <strong>Salvar</strong>. Os campos do Telegram são opcionais: deixe vazios se não for
+usar o celular. As configurações salvas com o LayZ rodando valem a partir do próximo
+<em>Iniciar</em>.</p>
+<figure>
+  <img class="screenshot" src="images/layz-settings.png" alt="A seção Configurações do Painel: Telegram opcional, Parar às, Minutos extras aleatórios, Fuso horário e Cliques por hora.">
+  <figcaption>As configurações no Painel.</figcaption>
+</figure>
+
+<h2><span class="step-number">5</span>Aperte Iniciar</h2>
+<p>Com o Mac desbloqueado, aperte <strong>Iniciar</strong> na seção <strong>Controle</strong>.
+O mouse começa a deslizar pelo meio da tela, e o estado passa para <em>Rodando</em>.</p>
+<figure>
+  <img class="screenshot" src="images/layz-control.png" alt="A seção Controle do Painel, com os botões Iniciar, Pausar, Retomar e Parar.">
+  <figcaption>A seção Controle.</figcaption>
+</figure>
+<div class="box warn">
+  <strong>Para os cliques:</strong> deixe a aba do Painel aberta, na frente das outras janelas e
+  com zoom de 100% (<strong>Cmd+0</strong>). Em outra aba, o LayZ continua mexendo o mouse, mas
+  pula os cliques e avisa no Painel.
+</div>
+
+<h2><span class="step-number">6</span>Pause, retome e pare</h2>
+<table>
+  <tr><th>Para…</th><th>Faça</th></tr>
+  <tr><td>Usar o mouse um pouco</td><td><strong>Pausar</strong>, e depois <strong>Retomar</strong>.
+      Pausado, o Mac volta a contar o tempo parado, e o Teams pode te mostrar como Ausente.</td></tr>
+  <tr><td>Parar de vez</td><td><strong>Parar</strong>, ou a tecla <strong>ESC</strong> em
+      qualquer app, ou empurre o mouse para um canto da tela.</td></tr>
+  <tr><td>Fechar tudo</td><td><strong>Ctrl+C</strong> no terminal do <code>make ui</code>. Fecha
+      o LayZ e o Painel.</td></tr>
+</table>
+<p>O LayZ também para sozinho no horário marcado. O <strong>Log</strong>, no fim do Painel,
+mostra por que ele parou.</p>
+
+<h2>A tela não bloqueia enquanto ele roda</h2>
+<p>Rodando ou pausado, o LayZ segura a tela acordada (com o <code>caffeinate</code> do macOS),
+mesmo que a empresa obrigue o bloqueio por inatividade. Quando ele para, o bloqueio normal volta.
+Se você bloquear a tela, o <strong>Retomar</strong> é recusado: nenhum app desbloqueia um Mac.
+Desbloqueie e aperte de novo.</p>
+
+<h2>Sem o Painel</h2>
+<p>Quem prefere o terminal pode rodar <code>make run</code>. Ele lê as configurações do arquivo
+<code>.env</code>, mexe o mouse e para com ESC, mas <strong>não clica</strong>: os cliques
+precisam do Painel aberto.</p>
+
+<h2>Próximos passos</h2>
+<ul>
+  <li><strong>Telegram</strong> (opcional): para pausar, retomar e parar pelo celular.</li>
+  <li><strong>Cliques</strong>: onde o LayZ clica e o que fazer quando ele pula um clique.</li>
+  <li><strong>Perguntas frequentes</strong>: quando algo não sai como esperado.</li>
+</ul>
+
+</main>
+</body>
+</html>
