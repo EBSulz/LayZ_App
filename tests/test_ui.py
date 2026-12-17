@@ -1,0 +1,261 @@
+import time as clock_time
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pytest
+from fastapi.testclient import TestClient
+
+from layz.click_pad import ClickPad, Rect
+from layz.config import Settings
+from layz.controller import Controller, State
+from layz.ui.log_buffer import LogBuffer
+from layz.ui.runner import Runner, RunnerError
+from layz.ui.server import create_app
+
+LISBON = ZoneInfo("Europe/Lisbon")
+AFTERNOON = datetime(2026, 12, 17, 14, 0, tzinfo=LISBON)
+DEADLINE = datetime(2026, 12, 17, 18, 17, tzinfo=LISBON)
+HOST = "127.0.0.1:8765"
+PAGE_ORIGIN = {"Origin": f"http://{HOST}"}
+VALID_ENV = "TELEGRAM_BOT_TOKEN=123:abc\nTELEGRAM_CHAT_ID=42\nLAYZ_STOP_AT=18:00\n"
+
+
+class FakeSession:
+    """Runs until stopped, without touching the mouse, the keyboard or Telegram."""
+
+    clicks_status = "Clicks off."
+
+    def __init__(self, settings: Settings, click_pad: ClickPad) -> None:
+        self.settings = settings
+        self.controller = Controller(lambda: AFTERNOON, lambda: False, DEADLINE)
+
+    def run(self) -> None:
+        while self.controller.state is not State.STOPPED:
+            self.controller.wait_for_change(0.05)
+
+    def wait_until_bot_stopped(self, timeout: float) -> None:
+        pass
+
+
+class CrashingSession(FakeSession):
+    def run(self) -> None:
+        raise RuntimeError("boom")
+
+
+def wait_for_state(runner: Runner, state: str) -> None:
+    for _ in range(100):
+        if runner.status()["state"] == state:
+            return
+        clock_time.sleep(0.01)
+    raise AssertionError(f"State stayed {runner.status()['state']}, expected {state}.")
+
+
+@pytest.fixture
+def env_path(tmp_path: Path) -> Path:
+    path = tmp_path / ".env"
+    path.write_text(VALID_ENV)
+    return path
+
+
+def make_runner(
+    env_path: Path,
+    now: datetime = AFTERNOON,
+    session=FakeSession,
+    click_pad: ClickPad | None = None,
+) -> Runner:
+    return Runner(
+        env_path,
+        click_pad or ClickPad(),
+        session_factory=session,
+        clock=lambda tz: now.astimezone(tz),
+    )
+
+
+def test_runner_starts_pauses_resumes_and_stops(env_path: Path) -> None:
+    runner = make_runner(env_path)
+    assert runner.status()["state"] == "not started"
+
+    assert runner.start() == "LayZ started."
+    assert runner.status()["state"] == "running"
+    assert runner.status()["clicks"] == "Clicks off."
+    assert runner.pause() == "Paused at 14:00."
+    assert runner.resume() == "Resumed at 14:00."
+    runner.stop("Stop button in the UI")
+
+    wait_for_state(runner, "stopped")
+    assert runner.status()["reason"] == "Stop button in the UI"
+    assert not runner.is_active
+
+
+def test_runner_can_start_again_after_a_stop(env_path: Path) -> None:
+    runner = make_runner(env_path)
+    runner.start()
+    runner.stop("test")
+    wait_for_state(runner, "stopped")
+
+    runner.start()
+
+    assert runner.status()["state"] == "running"
+    runner.shutdown("test", timeout=1)
+
+
+def test_runner_refuses_a_second_start(env_path: Path) -> None:
+    runner = make_runner(env_path)
+    runner.start()
+
+    with pytest.raises(RunnerError, match="already running"):
+        runner.start()
+    runner.shutdown("test", timeout=1)
+
+
+def test_runner_refuses_to_start_with_missing_settings(tmp_path: Path) -> None:
+    runner = make_runner(tmp_path / ".env")
+
+    with pytest.raises(RunnerError, match="TELEGRAM_BOT_TOKEN"):
+        runner.start()
+
+
+def test_runner_refuses_to_start_after_the_stop_time(env_path: Path) -> None:
+    runner = make_runner(env_path, now=datetime(2026, 12, 17, 18, 5, tzinfo=LISBON))
+
+    with pytest.raises(RunnerError, match="past today's stop time"):
+        runner.start()
+
+
+def test_runner_commands_need_a_running_session(env_path: Path) -> None:
+    runner = make_runner(env_path)
+
+    with pytest.raises(RunnerError, match="not running"):
+        runner.pause()
+
+
+def test_a_crashed_session_shows_as_stopped(env_path: Path) -> None:
+    runner = make_runner(env_path, session=CrashingSession)
+
+    runner.start()
+
+    wait_for_state(runner, "stopped")
+    assert "crashed" in (runner.status()["reason"] or "")
+
+
+@pytest.fixture
+def click_pad() -> ClickPad:
+    return ClickPad()
+
+
+@pytest.fixture
+def client(env_path: Path, click_pad: ClickPad) -> TestClient:
+    log_buffer = LogBuffer(10)
+    runner = make_runner(env_path, click_pad=click_pad)
+    app = create_app(runner, click_pad, env_path, log_buffer, allowed_hosts={HOST})
+    with TestClient(app, base_url=f"http://{HOST}") as test_client:
+        yield test_client
+
+
+def test_page_is_served(client: TestClient) -> None:
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "<title>LayZ</title>" in response.text
+
+
+def test_settings_include_defaults_for_missing_values(client: TestClient) -> None:
+    settings = client.get("/api/settings").json()
+
+    assert settings["TELEGRAM_BOT_TOKEN"] == "123:abc"
+    assert settings["LAYZ_TIMEZONE"] == "Europe/Lisbon"
+    assert settings["LAYZ_STOP_JITTER_MINUTES"] == "30"
+
+
+def test_saving_valid_settings_writes_the_env_file(client: TestClient, env_path: Path) -> None:
+    response = client.put(
+        "/api/settings",
+        json={"TELEGRAM_CHAT_ID": " 99 ", "LAYZ_STOP_AT": "17:30"},
+        headers=PAGE_ORIGIN,
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"message": "Saved."}
+    assert "TELEGRAM_CHAT_ID=99\n" in env_path.read_text()
+    assert "LAYZ_STOP_AT=17:30\n" in env_path.read_text()
+
+
+def test_invalid_settings_are_reported_per_field_and_not_saved(
+    client: TestClient, env_path: Path
+) -> None:
+    response = client.put(
+        "/api/settings",
+        json={"TELEGRAM_CHAT_ID": "abc", "LAYZ_TIMEZONE": "Mars/Base", "LAYZ_STOP_AT": "17:00"},
+        headers=PAGE_ORIGIN,
+    )
+
+    assert response.status_code == 422
+    assert set(response.json()["errors"]) == {"TELEGRAM_CHAT_ID", "LAYZ_TIMEZONE"}
+    assert env_path.read_text() == VALID_ENV
+
+
+def test_unknown_settings_are_refused(client: TestClient, env_path: Path) -> None:
+    response = client.put("/api/settings", json={"PATH": "/tmp"}, headers=PAGE_ORIGIN)
+
+    assert response.status_code == 422
+    assert env_path.read_text() == VALID_ENV
+
+
+def test_buttons_drive_layz_and_status_follows(client: TestClient) -> None:
+    assert client.post("/api/start", headers=PAGE_ORIGIN).json() == {"message": "LayZ started."}
+    assert client.get("/api/status").json()["state"] == "running"
+
+    saved = client.put("/api/settings", json={"LAYZ_STOP_AT": "17:00"}, headers=PAGE_ORIGIN)
+    assert "Stop and start LayZ" in saved.json()["message"]
+
+    assert client.post("/api/pause", headers=PAGE_ORIGIN).status_code == 200
+    assert client.get("/api/status").json()["state"] == "paused"
+    assert client.post("/api/stop", headers=PAGE_ORIGIN).status_code == 200
+
+
+def test_commands_without_a_session_are_conflicts(client: TestClient) -> None:
+    response = client.post("/api/resume", headers=PAGE_ORIGIN)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "LayZ is not running."}
+
+
+@pytest.mark.parametrize("headers", [{}, {"Origin": "https://evil.example"}])
+def test_changes_from_other_sites_are_refused(client: TestClient, headers: dict) -> None:
+    assert client.post("/api/start", headers=headers).status_code == 403
+    assert client.put("/api/settings", json={}, headers=headers).status_code == 403
+    assert client.get("/api/status").json()["state"] == "not started"
+
+
+def test_unknown_hosts_are_refused(client: TestClient) -> None:
+    response = client.get("/api/settings", headers={"Host": "evil.example:8765"})
+
+    assert response.status_code == 403
+
+
+def test_timezone_choices_are_served_with_labels(client: TestClient) -> None:
+    timezones = client.get("/api/timezones").json()
+
+    assert {"value": "America/Sao_Paulo", "label": "UTC−03:00 · Brasília"} in timezones
+    assert {"value": "Europe/Lisbon", "label": "UTC+00:00 · Lisbon"} in timezones
+
+
+def test_the_page_reports_where_to_click(client: TestClient, click_pad: ClickPad) -> None:
+    report = {
+        "window": {"x": 0, "y": 0, "width": 1920, "height": 1080},
+        "areas": [{"x": 24, "y": 120, "width": 500, "height": 800}],
+        "problem": None,
+    }
+
+    assert client.put("/api/click-area", json=report, headers=PAGE_ORIGIN).status_code == 200
+    assert click_pad.is_page_window(Rect(0, 0, 1920, 1080))
+
+
+def test_the_page_confirms_clicks_that_land_on_it(client: TestClient, click_pad: ClickPad) -> None:
+    click_pad.expect_click(100, 500)
+
+    response = client.post("/api/click-landed", json={"x": 101, "y": 499}, headers=PAGE_ORIGIN)
+
+    assert response.status_code == 200
+    assert click_pad.wait_for_click_to_land(0)

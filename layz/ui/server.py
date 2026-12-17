@@ -1,0 +1,135 @@
+from collections.abc import AsyncIterator, Awaitable, Callable, Collection
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import HTMLResponse, JSONResponse
+from pydantic import BaseModel
+
+from layz.click_pad import ClickPad, Rect
+from layz.config import SETTING_DEFAULTS, find_invalid_settings, with_defaults
+from layz.env_file import read_env_file, write_env_file
+from layz.timezones import timezone_choices
+from layz.ui.log_buffer import LogBuffer
+from layz.ui.runner import Runner, RunnerError
+
+INDEX_HTML = Path(__file__).with_name("index.html")
+SHUTDOWN_TIMEOUT_SECONDS = 15
+SAFE_METHODS = {"GET", "HEAD"}
+
+
+class ScreenRect(BaseModel):
+    x: float
+    y: float
+    width: float
+    height: float
+
+    def to_rect(self) -> Rect:
+        return Rect(self.x, self.y, self.width, self.height)
+
+
+class ClickAreaReport(BaseModel):
+    window: ScreenRect
+    areas: list[ScreenRect]
+    problem: str | None = None
+
+
+class ClickLanded(BaseModel):
+    x: float
+    y: float
+
+
+def create_app(
+    runner: Runner,
+    click_pad: ClickPad,
+    env_path: Path,
+    log_buffer: LogBuffer,
+    allowed_hosts: Collection[str],
+) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        runner.shutdown("the UI server shut down", SHUTDOWN_TIMEOUT_SECONDS)
+
+    app = FastAPI(title="LayZ", lifespan=lifespan, docs_url=None, redoc_url=None)
+
+    @app.middleware("http")
+    async def accept_only_this_page(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        # Other sites open in the browser can send requests to localhost too. The Host check
+        # blocks DNS rebinding; the Origin check blocks cross-site POSTs, such as a forged Start.
+        host = request.headers.get("host", "")
+        if host not in allowed_hosts:
+            return JSONResponse({"detail": "Unknown host."}, status_code=403)
+        is_same_origin = request.headers.get("origin") == f"http://{host}"
+        if request.method not in SAFE_METHODS and not is_same_origin:
+            return JSONResponse({"detail": "Requests must come from the LayZ page."}, 403)
+        return await call_next(request)
+
+    @app.get("/", response_class=HTMLResponse)
+    def index() -> str:
+        return INDEX_HTML.read_text()
+
+    @app.get("/api/settings")
+    def get_settings() -> dict[str, str]:
+        return with_defaults(read_env_file(env_path))
+
+    @app.get("/api/timezones")
+    def get_timezones() -> list[dict[str, str]]:
+        return timezone_choices()
+
+    @app.put("/api/settings")
+    def save_settings(values: dict[str, str]) -> JSONResponse:
+        unknown = sorted(set(values) - set(SETTING_DEFAULTS))
+        if unknown:
+            return JSONResponse({"errors": {key: "Unknown setting." for key in unknown}}, 422)
+        values = {key: value.strip() for key, value in values.items()}
+        errors = find_invalid_settings(values)
+        if errors:
+            return JSONResponse({"errors": errors}, 422)
+        write_env_file(env_path, values)
+        message = "Saved."
+        if runner.is_active:
+            message += " Stop and start LayZ to use the new settings."
+        return JSONResponse({"message": message})
+
+    @app.get("/api/status")
+    def get_status() -> dict[str, object]:
+        return {**runner.status(), "log": log_buffer.lines()}
+
+    @app.put("/api/click-area")
+    def report_click_area(report: ClickAreaReport) -> dict[str, str]:
+        click_pad.update(
+            report.window.to_rect(), tuple(area.to_rect() for area in report.areas), report.problem
+        )
+        return {"message": "Noted."}
+
+    @app.post("/api/click-landed")
+    def click_landed(click: ClickLanded) -> dict[str, str]:
+        click_pad.confirm_click(click.x, click.y)
+        return {"message": "Noted."}
+
+    def run_action(action: Callable[[], str]) -> JSONResponse:
+        try:
+            return JSONResponse({"message": action()})
+        except RunnerError as error:
+            return JSONResponse({"detail": str(error)}, 409)
+
+    @app.post("/api/start")
+    def start() -> JSONResponse:
+        return run_action(runner.start)
+
+    @app.post("/api/pause")
+    def pause() -> JSONResponse:
+        return run_action(runner.pause)
+
+    @app.post("/api/resume")
+    def resume() -> JSONResponse:
+        return run_action(runner.resume)
+
+    @app.post("/api/stop")
+    def stop() -> JSONResponse:
+        return run_action(lambda: runner.stop("Stop button in the UI"))
+
+    return app

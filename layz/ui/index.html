@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayZ</title>
+<style>
+  :root {
+    --bg: #f5f5f4; --card: #ffffff; --text: #1c1917; --muted: #78716c; --line: #e7e5e4;
+    --accent: #2563eb; --on-accent: #ffffff; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1917; --card: #292524; --text: #f5f5f4; --muted: #a8a29e; --line: #44403c;
+      --accent: #60a5fa; --on-accent: #0b1220; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; display: grid; gap: 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; }
+  h1 { margin: 0; font-size: 26px; }
+  h2 { margin: 0 0 14px; font-size: 17px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .pill {
+    padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    border: 1px solid currentColor; text-transform: capitalize;
+  }
+  .pill[data-state="running"] { color: var(--ok); }
+  .pill[data-state="paused"], .pill[data-state="stopping"] { color: var(--warn); }
+  .pill[data-state="stopped"], .pill[data-state="not started"] { color: var(--muted); }
+  #status-text { white-space: pre-line; margin: 0 0 4px; }
+  #stop-reason { color: var(--muted); margin: 0; min-height: 1.5em; }
+  #clicks-status { color: var(--muted); margin: 0 0 14px; min-height: 1.5em; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    font: inherit; font-weight: 600; padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .message { margin: 12px 0 0; min-height: 1.5em; white-space: pre-line; }
+  .message.error { color: var(--bad); }
+  form { display: grid; gap: 16px; }
+  label { display: grid; gap: 4px; font-weight: 600; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 13px; }
+  .field-error { font-weight: 400; color: var(--bad); font-size: 13px; }
+  input, select {
+    font: inherit; font-weight: 400; padding: 8px 10px; border-radius: 8px; width: 100%;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  }
+  [aria-invalid="true"] { border-color: var(--bad); }
+  .with-button { display: flex; gap: 8px; }
+  .row label { grid-template-rows: auto 1fr auto auto; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  pre {
+    margin: 0; max-height: 280px; overflow: auto; padding: 12px; border-radius: 8px;
+    background: var(--bg); font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>LayZ</h1>
+    <span id="state-pill" class="pill" data-state="not started">not started</span>
+  </header>
+
+  <section aria-labelledby="control-title">
+    <h2 id="control-title">Control</h2>
+    <p id="status-text">Loading…</p>
+    <p id="stop-reason"></p>
+    <p id="clicks-status"></p>
+    <div class="buttons">
+      <button id="start" class="primary" disabled>Start</button>
+      <button id="pause" disabled>Pause</button>
+      <button id="resume" disabled>Resume</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+    <p id="control-message" class="message" role="status"></p>
+  </section>
+
+  <section aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+    <form id="settings">
+      <label>Telegram bot token
+        <span class="hint">From @BotFather in Telegram (/newbot).</span>
+        <span class="with-button">
+          <input name="TELEGRAM_BOT_TOKEN" type="password" autocomplete="off" spellcheck="false">
+          <button type="button" id="toggle-token" aria-pressed="false">Show</button>
+        </span>
+        <span class="field-error" data-for="TELEGRAM_BOT_TOKEN"></span>
+      </label>
+      <label>Telegram chat ID
+        <span class="hint">Your own chat; the bot ignores everyone else. Find it with <code>make chat-id</code>.</span>
+        <input name="TELEGRAM_CHAT_ID" inputmode="numeric" autocomplete="off">
+        <span class="field-error" data-for="TELEGRAM_CHAT_ID"></span>
+      </label>
+      <div class="row">
+        <label>Stop at
+          <span class="hint">LayZ stops by itself after this time.</span>
+          <input name="LAYZ_STOP_AT" type="time">
+          <span class="field-error" data-for="LAYZ_STOP_AT"></span>
+        </label>
+        <label>Random extra minutes
+          <span class="hint">Stops at a random minute in this window.</span>
+          <input name="LAYZ_STOP_JITTER_MINUTES" type="number" min="0" step="1">
+          <span class="field-error" data-for="LAYZ_STOP_JITTER_MINUTES"></span>
+        </label>
+        <label>Timezone
+          <span class="hint">Winter time; daylight saving follows the city.</span>
+          <select name="LAYZ_TIMEZONE"></select>
+          <span class="field-error" data-for="LAYZ_TIMEZONE"></span>
+        </label>
+      </div>
+      <label>Clicks per hour
+        <span class="hint">LayZ clicks only the empty sides of this page, so keep it open and in
+          front, at 100% zoom. The gap between clicks varies around the average. 0 turns clicks
+          off.</span>
+        <input name="LAYZ_CLICKS_PER_HOUR" type="number" min="0" max="600" step="1">
+        <span class="hint" id="clicks-pace" aria-live="polite"></span>
+        <span class="field-error" data-for="LAYZ_CLICKS_PER_HOUR"></span>
+      </label>
+      <div class="buttons"><button type="submit" class="primary">Save</button></div>
+    </form>
+    <p id="settings-message" class="message" role="status"></p>
+  </section>
+
+  <section aria-labelledby="log-title">
+    <h2 id="log-title">Log</h2>
+    <pre id="log">No log lines yet.</pre>
+  </section>
+</main>
+
+<script>
+  const POLL_MS = 2000;
+  const form = document.getElementById("settings");
+  const buttons = Object.fromEntries(
+    ["start", "pause", "resume", "stop"].map((id) => [id, document.getElementById(id)])
+  );
+  const enabledButtons = {
+    "not started": ["start"], stopped: ["start"], running: ["pause", "stop"],
+    paused: ["resume", "stop"], stopping: [],
+  };
+
+  async function callApi(method, path, body) {
+    const response = await fetch(path, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { ok: response.ok, status: response.status, data: await response.json() };
+  }
+
+  function showMessage(id, text, isError) {
+    const element = document.getElementById(id);
+    element.textContent = text;
+    element.classList.toggle("error", Boolean(isError));
+  }
+
+  function renderStatus(status) {
+    const pill = document.getElementById("state-pill");
+    pill.textContent = status.state;
+    pill.dataset.state = status.state;
+    document.getElementById("status-text").textContent = status.text;
+    document.getElementById("stop-reason").textContent =
+      status.reason ? `Stopped: ${status.reason}.` : "";
+    document.getElementById("clicks-status").textContent = status.clicks || "";
+    for (const [id, button] of Object.entries(buttons)) {
+      button.disabled = !enabledButtons[status.state].includes(id);
+    }
+    const log = document.getElementById("log");
+    const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
+    log.textContent = status.log.length ? status.log.join("\n") : "No log lines yet.";
+    if (atBottom) log.scrollTop = log.scrollHeight;
+  }
+
+  async function refreshStatus() {
+    try {
+      const { data } = await callApi("GET", "/api/status");
+      renderStatus(data);
+    } catch {
+      document.getElementById("status-text").textContent =
+        "The LayZ UI server is not running. Start it with `make ui`.";
+      Object.values(buttons).forEach((button) => (button.disabled = true));
+    }
+  }
+
+  for (const [action, button] of Object.entries(buttons)) {
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      const { ok, data } = await callApi("POST", `/api/${action}`);
+      showMessage("control-message", ok ? data.message : data.detail, !ok);
+      await refreshStatus();
+    });
+  }
+
+  async function loadSettings() {
+    const [{ data: timezones }, { data: settings }] = await Promise.all([
+      callApi("GET", "/api/timezones"),
+      callApi("GET", "/api/settings"),
+    ]);
+    const timezoneSelect = form.elements.LAYZ_TIMEZONE;
+    // Keeps a timezone set in .env by hand, such as America/Recife, instead of replacing it.
+    if (!timezones.some((choice) => choice.value === settings.LAYZ_TIMEZONE)) {
+      timezones.unshift({ value: settings.LAYZ_TIMEZONE, label: settings.LAYZ_TIMEZONE });
+    }
+    timezoneSelect.replaceChildren(
+      ...timezones.map((choice) => new Option(choice.label, choice.value))
+    );
+    for (const [name, value] of Object.entries(settings)) form.elements[name].value = value;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    const { ok, data } = await callApi("PUT", "/api/settings", values);
+    const errors = ok ? {} : data.errors || {};
+    for (const element of form.querySelectorAll(".field-error")) {
+      element.textContent = errors[element.dataset.for] || "";
+      form.elements[element.dataset.for].setAttribute(
+        "aria-invalid", String(Boolean(errors[element.dataset.for]))
+      );
+    }
+    showMessage("settings-message", ok ? data.message : "Fix the fields marked in red.", !ok);
+  });
+
+  document.getElementById("toggle-token").addEventListener("click", (event) => {
+    const input = form.elements.TELEGRAM_BOT_TOKEN;
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    event.target.textContent = show ? "Hide" : "Show";
+    event.target.setAttribute("aria-pressed", String(show));
+  });
+
+  // Clicks land only on the empty sides of this page, outside <main>. The page measures them
+  // itself, so they follow the monitor size, the window size and where the window is.
+  const SIDE_INSET = 24;       // Keeps clicks off the window edge, where the Dock may pop up.
+  const TOP_MARGIN = 40;
+  const BOTTOM_MARGIN = 120;   // Keeps clicks off the Dock, which may sit under the window.
+  const MIN_SIDE_WIDTH = 40;
+  const MIN_SIDE_HEIGHT = 100;
+  const ZOOM_TOLERANCE = 16;
+
+  function clickAreaReport() {
+    const browserWindow = { x: screenX, y: screenY, width: outerWidth, height: outerHeight };
+    const report = (areas, problem) => ({ window: browserWindow, areas, problem });
+    if (document.visibilityState !== "visible") return report([], "the LayZ tab is hidden");
+    // At 100% zoom, CSS pixels are screen points, and on macOS the page is as wide as the window.
+    if (Math.abs(outerWidth - innerWidth) > ZOOM_TOLERANCE) {
+      return report([], "the browser zoom is not 100%");
+    }
+    const pageLeft = screenX;
+    const pageTop = screenY + outerHeight - innerHeight;
+    const content = document.querySelector("main").getBoundingClientRect();
+    const pageWidth = document.documentElement.clientWidth;
+    const sides = [[0, content.left], [content.right, pageWidth]];
+    const areas = sides
+      .map(([left, right]) => ({
+        x: pageLeft + left + SIDE_INSET,
+        y: pageTop + TOP_MARGIN,
+        width: right - left - 2 * SIDE_INSET,
+        height: innerHeight - TOP_MARGIN - BOTTOM_MARGIN,
+      }))
+      .filter((area) => area.width >= MIN_SIDE_WIDTH && area.height >= MIN_SIDE_HEIGHT);
+    return report(areas, null);
+  }
+
+  function reportClickArea() {
+    callApi("PUT", "/api/click-area", clickAreaReport()).catch(() => {});
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!event.isTrusted || event.target.closest("main")) return;
+    callApi("POST", "/api/click-landed", { x: event.screenX, y: event.screenY }).catch(() => {});
+  });
+
+  function showClicksPace() {
+    const clicksPerHour = Number(form.elements.LAYZ_CLICKS_PER_HOUR.value);
+    document.getElementById("clicks-pace").textContent = clicksPerHour > 0
+      ? `≈ 1 click every ${Math.round(3600 / clicksPerHour)} s on average.`
+      : "Clicks off.";
+  }
+  form.elements.LAYZ_CLICKS_PER_HOUR.addEventListener("input", showClicksPace);
+
+  addEventListener("resize", reportClickArea);
+  document.addEventListener("visibilitychange", reportClickArea);
+  loadSettings().then(showClicksPace);
+  refreshStatus();
+  reportClickArea();
+  setInterval(() => {
+    refreshStatus();
+    reportClickArea();
+  }, POLL_MS);
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LayZ: set up your Telegram bot</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+
+<h1>LayZ: set up your Telegram bot</h1>
+<p class="subtitle">A step-by-step guide, on your phone or your computer. About 10 minutes.</p>
+
+<p>LayZ takes orders from your phone through a Telegram bot that belongs to you and answers only
+you. In this guide you create that bot with <strong>@BotFather</strong>, Telegram's own tool for
+making bots. You then give LayZ two things: the bot's <strong>token</strong> (its password) and
+your <strong>chat ID</strong> (so the bot answers only you).</p>
+
+<div class="box info">
+  <strong>You need:</strong> a phone number for a Telegram account, the Telegram app on your
+  phone or computer, and LayZ installed on your Mac (<code>make install</code>).
+  <br>The steps are the same on a phone and a computer. Where they differ, the guide shows both.
+</div>
+
+<h2>Phone or computer?</h2>
+<p>Either works, and you can switch at any time: a Telegram account shows the same chats on every
+device. The computer is handy for copying the token into LayZ, since LayZ runs on your Mac.</p>
+<table>
+  <tr><th></th><th>Phone</th><th>Computer</th></tr>
+  <tr><td>Get Telegram</td>
+      <td>App Store (iPhone) or Google Play (Android): search <em>Telegram</em>.</td>
+      <td>Telegram Desktop from <strong>telegram.org/apps</strong>, or in the browser at
+          <strong>web.telegram.org</strong>.</td></tr>
+  <tr><td>Sign in</td>
+      <td>Enter your phone number and the code Telegram texts you.</td>
+      <td>Scan the QR code with your phone: in the phone app, <em>Settings → Devices → Link
+          Desktop Device</em>. Or sign in with your number.</td></tr>
+  <tr><td>Copy the token</td>
+      <td>Tap the token in BotFather's message to copy it.</td>
+      <td>Click the token to copy it, or select it and press <strong>Cmd+C</strong>.</td></tr>
+</table>
+
+<h2><span class="step-number">1</span>Open BotFather</h2>
+<ol>
+  <li>Tap or click the <strong>search</strong> bar at the top of your chat list.</li>
+  <li>Type <strong>BotFather</strong>.</li>
+  <li>Open the result whose username is exactly <strong>@BotFather</strong>. Other accounts with
+      similar names are not Telegram's and must not get your token.</li>
+  <li>Tap <strong>Start</strong> at the bottom of the chat. BotFather replies with a list of
+      commands.</li>
+</ol>
+
+<div class="figures">
+  <figure>
+    <div class="phone">
+      <div class="search">🔍 BotFather</div>
+      <div class="result right"><span class="avatar bot">BF</span>
+        <div>BotFather<small>@BotFather · the right one</small></div></div>
+      <div class="result"><span class="avatar">B</span>
+        <div>BotFather Help<small>@botfather_helper_xyz · not it</small></div></div>
+      <div class="chat" style="height: 90px"></div>
+    </div>
+    <figcaption>Search for BotFather and pick @BotFather.</figcaption>
+  </figure>
+  <figure>
+    <div class="phone">
+      <div class="bar"><span class="avatar bot">BF</span><div>BotFather<small>bot</small></div></div>
+      <div class="chat" style="height: 160px">
+        <div class="bubble them">I can help you create and manage Telegram bots…</div>
+      </div>
+      <div class="button-row"><span class="fake-button">START</span></div>
+    </div>
+    <figcaption>Tap Start.</figcaption>
+  </figure>
+</div>
+<p class="subtitle" style="text-align:center; font-size:9pt">Illustrations, simplified: your
+Telegram app will look a little different.</p>
+
+<h2><span class="step-number">2</span>Create your bot</h2>
+<ol>
+  <li>Send <code>/newbot</code>.</li>
+  <li>BotFather asks for a <strong>name</strong>. This is what you see at the top of the chat,
+      and you can change it later. For example: <code>LayZ Maria</code>.</li>
+  <li>BotFather asks for a <strong>username</strong>. Rules:
+    <ul>
+      <li>it must end in <strong>bot</strong>, for example <code>layz_maria_bot</code>;</li>
+      <li>5 to 32 characters: letters (a–z), numbers and underscores (_) only;</li>
+      <li>nobody else may have it. If BotFather says it is taken, try another one;</li>
+      <li>it cannot be changed later.</li>
+    </ul>
+  </li>
+  <li>BotFather congratulates you and sends a long message with the <strong>token</strong>, a
+      code that looks like <code>123456789:AAExample-token-do-not-use</code>.</li>
+</ol>
+
+<figure>
+  <div class="phone" style="width: 300px">
+    <div class="bar"><span class="avatar bot">BF</span><div>BotFather<small>bot</small></div></div>
+    <div class="chat">
+      <div class="bubble me">/newbot</div>
+      <div class="bubble them">Alright, a new bot. How are we going to call it? Please choose a name for your bot.</div>
+      <div class="bubble me">LayZ Maria</div>
+      <div class="bubble them">Good. Now let's choose a username for your bot. It must end in "bot".</div>
+      <div class="bubble me">layz_maria_bot</div>
+      <div class="bubble them">Done! Congratulations on your new bot. You will find it at
+        t.me/layz_maria_bot. … Use this token to access the HTTP API:<br>
+        <span class="mono highlight">123456789:AAExample-token-do-not-use</span><br>
+        Keep your token secure…</div>
+    </div>
+    <div class="input-row">Message <span>➤</span></div>
+  </div>
+  <figcaption>Illustration of the conversation. The token is the code highlighted in yellow.</figcaption>
+</figure>
+
+<h2><span class="step-number">3</span>Copy the token, and keep it secret</h2>
+<ul>
+  <li><strong>Phone:</strong> tap the token to copy it. If that does not work, press and hold
+      the message and choose <em>Copy</em>, then delete everything except the token.</li>
+  <li><strong>Computer:</strong> click the token to copy it, or select it with the mouse and
+      press <strong>Cmd+C</strong>.</li>
+</ul>
+<div class="box warn">
+  <strong>The token is a password.</strong> Anyone who has it controls your bot. Do not send it
+  to anyone, post it, or put it in a screenshot. If it leaks, send <code>/token</code> to
+  BotFather, pick your bot and get a new one, then put the new one in LayZ.
+</div>
+
+<h2><span class="step-number">4</span>Add the command menu</h2>
+<p>This makes the LayZ commands appear in a menu, so you can tap them instead of typing.</p>
+<ol>
+  <li>In the BotFather chat, send <code>/setcommands</code>.</li>
+  <li>BotFather asks which bot: choose yours (for example <code>@layz_maria_bot</code>).</li>
+  <li>Send this message, exactly, as one message with four lines:</li>
+</ol>
+<pre>pause - stop moving the mouse for now
+resume - move it again (the screen must be unlocked)
+status - show the current state
+stop - quit LayZ</pre>
+<p>BotFather answers <em>Success! Command list updated.</em> On a phone, copy the four lines
+from this PDF and paste them; on a computer, the same with Cmd+C and Cmd+V.</p>
+
+<figure>
+  <div class="desktop">
+    <div class="titlebar"><span></span><span></span><span></span></div>
+    <div class="sidebar">
+      <div class="search">🔍 Search</div>
+      <div class="result right"><span class="avatar bot">BF</span><div>BotFather<small>Success! Command…</small></div></div>
+      <div class="result"><span class="avatar bot">LZ</span><div>LayZ Maria<small>bot</small></div></div>
+    </div>
+    <div class="bar"><span class="avatar bot">BF</span><div>BotFather<small>bot</small></div></div>
+    <div class="chat">
+      <div class="bubble me">/setcommands</div>
+      <div class="bubble them">Choose a bot to change the list of commands.</div>
+      <div class="bubble me">@layz_maria_bot</div>
+      <div class="bubble them">OK. Send me a list of commands for your bot…</div>
+      <div class="bubble me">pause - stop moving the mouse for now<br>resume - move it again (the screen must be unlocked)<br>status - show the current state<br>stop - quit LayZ</div>
+      <div class="bubble them">Success! Command list updated.</div>
+    </div>
+  </div>
+  <figcaption>Illustration on a computer. On a phone it is the same conversation.</figcaption>
+</figure>
+
+<h2><span class="step-number">5</span>Say hello to your bot</h2>
+<p>Your bot cannot write to you first. Open its chat once, so LayZ can find your chat ID:</p>
+<ol>
+  <li>Tap the link BotFather sent you (<code>t.me/layz_maria_bot</code>), or search for your
+      bot's username.</li>
+  <li>Tap <strong>Start</strong>, or send any message, such as <code>hi</code>. The bot does not
+      answer yet: LayZ is not running. That is expected.</li>
+</ol>
+
+<h2><span class="step-number">6</span>Give LayZ the token and your chat ID</h2>
+<p>On your Mac, in a terminal, inside the LayZ folder:</p>
+<ol>
+  <li>Run <code>make ui</code> and open <strong>http://localhost:8765</strong> in your browser.</li>
+  <li>Paste the token into <strong>Telegram bot token</strong> and press <strong>Save</strong>.</li>
+  <li>In a second terminal window, in the same folder, run <code>make chat-id</code>. It prints
+      your chat ID:</li>
+</ol>
+<div class="terminal"><span class="prompt">$</span> make chat-id<br>
+uv run --env-file .env python -m layz.chat_id<br>
+<span class="highlight">TELEGRAM_CHAT_ID=987654321</span>  (Maria)</div>
+<ol start="4">
+  <li>Copy the number (here <code>987654321</code>) into <strong>Telegram chat ID</strong> and
+      press <strong>Save</strong>.</li>
+</ol>
+<figure>
+  <img class="screenshot" src="images/layz-settings.png" alt="The Settings section of the LayZ page, with the bot token hidden and the chat ID 987654321.">
+  <figcaption>The LayZ page, with example values.</figcaption>
+</figure>
+<div class="box info">
+  <code>make chat-id</code> says <em>No messages found</em>? Send your bot another message
+  (step 5) and run it again. LayZ must be stopped while you do this: when it runs, it reads your
+  messages first.
+</div>
+
+<h2><span class="step-number">7</span>Try it</h2>
+<ol>
+  <li>On the LayZ page, press <strong>Start</strong>.</li>
+  <li>Your bot sends you <em>LayZ started</em>, with the commands.</li>
+  <li>Send <code>/status</code> (or pick it from the menu). The bot answers with the state and
+      the auto-stop time.</li>
+</ol>
+<figure>
+  <img class="screenshot" src="images/layz-control.png" alt="The Control section of the LayZ page, with the Start button.">
+  <figcaption>Start on the LayZ page.</figcaption>
+</figure>
+<figure>
+    <div class="phone">
+      <div class="bar"><span class="avatar bot">LZ</span><div>LayZ Maria<small>bot</small></div></div>
+      <div class="chat">
+        <div class="bubble them">LayZ started.<br>Running since 09:00 (0 min).<br>Auto-stop at 18:12 WET.</div>
+        <div class="bubble me">/status</div>
+        <div class="bubble them">Running since 09:00 (5 min).<br>Auto-stop at 18:12 WET.</div>
+      </div>
+      <div class="input-row">☰ Menu <span>➤</span></div>
+    </div>
+    <figcaption>Illustration: your bot answers you.</figcaption>
+</figure>
+
+<h2>If something goes wrong</h2>
+<table>
+  <tr><th>What you see</th><th>What to do</th></tr>
+  <tr><td>The bot never writes to you.</td>
+      <td>Check the token and the chat ID on the LayZ page, then press Stop and Start. The
+          <strong>Log</strong> at the bottom of the page shows Telegram errors.</td></tr>
+  <tr><td>BotFather says the username is taken or invalid.</td>
+      <td>Pick another one that ends in <code>bot</code>, with letters, numbers and _ only.</td></tr>
+  <tr><td><code>make chat-id</code> finds no messages.</td>
+      <td>Stop LayZ, send your bot a message, run <code>make chat-id</code> again.</td></tr>
+  <tr><td>Someone else writes to your bot.</td>
+      <td>Nothing happens: the bot ignores every chat but yours.</td></tr>
+  <tr><td>The token leaked.</td>
+      <td>Send <code>/token</code> to BotFather to get a new one, and save it on the LayZ page.</td></tr>
+</table>
+
+</body>
+</html>

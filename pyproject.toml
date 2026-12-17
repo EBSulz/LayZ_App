@@ -4,14 +4,17 @@ version = "0.1.0"
 description = "Keeps your Mac active by moving the mouse, controlled from your phone through a Telegram bot."
 requires-python = ">=3.14"
 dependencies = [
+    "fastapi>=0.168.1",
     "pyautogui>=0.9.54",
     "pynput>=1.8.2",
     "pyobjc-framework-quartz>=12.0; sys_platform == 'darwin'",
     "requests>=2.32",
+    "uvicorn>=0.58.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest>=8.3",
     "ruff>=0.8",
 ]
