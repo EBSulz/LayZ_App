@@ -1,0 +1,27 @@
+[project]
+name = "layz"
+version = "0.1.0"
+description = "Keeps your Mac active by moving the mouse, controlled from your phone through a Telegram bot."
+requires-python = ">=3.14"
+dependencies = [
+    "pyautogui>=0.9.54",
+    "pynput>=1.8.2",
+    "pyobjc-framework-quartz>=12.0; sys_platform == 'darwin'",
+    "requests>=2.32",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
