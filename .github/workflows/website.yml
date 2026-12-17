@@ -21,7 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv publishes full version tags only, no moving v10 tag.
+      - uses: astral-sh/setup-uv@v10.4.2
       - uses: actions/configure-pages@v5
       # The export uses the standard library only, so it skips the macOS-only packages.
       - run: uv run --no-project --python 3.14 python -m layz.site_export build/site
