@@ -34,11 +34,13 @@ class Session:
             now(), settings.stop_at, settings.stop_jitter_minutes, self._rng
         )
         self.controller = Controller(now, is_screen_locked, self._deadline)
-        self._bot = TelegramBot(
-            TelegramClient(settings.telegram_bot_token),
-            settings.telegram_chat_id,
-            lambda text: handle_command(self.controller, text),
-        )
+        self._bot = None
+        if settings.telegram is not None:
+            self._bot = TelegramBot(
+                TelegramClient(settings.telegram.bot_token),
+                settings.telegram.chat_id,
+                lambda text: handle_command(self.controller, text),
+            )
         self._esc_listener = keyboard.Listener(
             on_press=lambda key: _stop_on_esc(self.controller, key)
         )
@@ -52,7 +54,7 @@ class Session:
                 window_at=window_at,
                 move_to=lambda x, y, seconds: pyautogui.moveTo(x, y, duration=seconds),
                 click=pyautogui.click,
-                notify=self._bot.notify,
+                notify=self._notify,
                 wall_clock=now,
             )
 
@@ -62,8 +64,11 @@ class Session:
 
     def run(self) -> None:
         self._esc_listener.start()
-        self._bot.start()
-        self._bot.notify(f"LayZ started.\n{self.controller.status()}\n\n{HELP}")
+        if self._bot is not None:
+            self._bot.start()
+        else:
+            logger.info("No Telegram set up: control LayZ from this Mac only.")
+        self._notify(f"LayZ started.\n{self.controller.status()}\n\n{HELP}")
         logger.info("LayZ started. Auto-stop at %s. Press ESC to quit.", f"{self._deadline:%H:%M}")
         try:
             # Paused or running, the screen must stay unlocked so /resume keeps working.
@@ -73,12 +78,18 @@ class Session:
             self.controller.stop("Ctrl+C on the Mac")
         finally:
             self._esc_listener.stop()
-            self._bot.notify(f"LayZ stopped: {self.controller.stop_reason}.")
-            self._bot.stop()
+            self._notify(f"LayZ stopped: {self.controller.stop_reason}.")
+            if self._bot is not None:
+                self._bot.stop()
             logger.info("LayZ stopped: %s.", self.controller.stop_reason)
 
     def wait_until_bot_stopped(self, timeout: float) -> None:
-        self._bot.wait_until_stopped(timeout)
+        if self._bot is not None:
+            self._bot.wait_until_stopped(timeout)
+
+    def _notify(self, text: str) -> None:
+        if self._bot is not None:
+            self._bot.notify(text)
 
 
 def run(settings: Settings) -> None:

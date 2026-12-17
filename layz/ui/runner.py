@@ -78,6 +78,8 @@ class Runner:
                 target=self._run_session, args=(session,), name="layz-session", daemon=True
             )
             self._thread.start()
+            if settings.telegram is None:
+                return "LayZ started, without Telegram: control it from this page or with ESC."
             return "LayZ started."
 
     def pause(self) -> str:

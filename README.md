@@ -1,26 +1,29 @@
 # LayZ
 
 Keeps your Mac active, and you "Available" in Teams, by gliding the mouse around the middle of
-the screen. You pause, resume and stop it from your phone through a Telegram bot that only
-answers you.
+the screen. You start, pause and stop it from its page on the Mac. Optionally, you also control
+it from your phone through a Telegram bot that only answers you.
 
 macOS only for now. It can also click, but only on the empty sides of its own page.
 
 ## Setup
 
 1. **Install:** `make install` (needs [uv](https://docs.astral.sh/uv/)).
-2. **Create the bot:** in Telegram, open **@BotFather**, send `/newbot` and follow the steps.
+2. **Allow macOS permissions:** in *System Settings → Privacy & Security*, allow your terminal
+   (Terminal, iTerm or VS Code) under **Accessibility** (to move the mouse) and
+   **Input Monitoring** (for the ESC key). Restart the terminal afterwards.
+
+That is enough to use LayZ from the Mac. For phone control, also set up Telegram:
+
+3. **Create the bot:** in Telegram, open **@BotFather**, send `/newbot` and follow the steps.
    It gives you a token. Step-by-step guide with pictures, on a phone or a computer:
    [English](docs/LayZ-Telegram-setup-EN.pdf), [Português](docs/LayZ-Telegram-setup-PT.pdf).
-3. **Configure:** `cp .env.example .env` and paste the token into `TELEGRAM_BOT_TOKEN`, or
+4. **Configure:** `cp .env.example .env` and paste the token into `TELEGRAM_BOT_TOKEN`, or
    paste it in the page from `make ui` (see [Use](#use)).
-4. **Connect your chat:** on the page from `make ui`, press **Connect Telegram**, open the link
+5. **Connect your chat:** on the page from `make ui`, press **Connect Telegram**, open the link
    or QR code it shows and tap **Start** in Telegram. LayZ saves your chat id by itself.
    Terminal only? Send any message to your bot, run `make chat-id` and copy the line it prints
    into `.env`.
-5. **Allow macOS permissions:** in *System Settings → Privacy & Security*, allow your terminal
-   (Terminal, iTerm or VS Code) under **Accessibility** (to move the mouse) and
-   **Input Monitoring** (for the ESC key). Restart the terminal afterwards.
 
 ## Use
 
@@ -32,7 +35,7 @@ Start it while the Mac is unlocked, in one of two ways:
   refuses to start after the day's stop time. Ctrl+C in the terminal quits LayZ and the page.
 - **From the terminal:** `make run`, which reads `.env` as it is.
 
-Either way, the bot sends you a "LayZ started" message.
+With Telegram set up, the bot sends you a "LayZ started" message and takes these commands:
 
 | Telegram command | What it does |
 |---|---|
@@ -43,7 +46,7 @@ Either way, the bot sends you a "LayZ started" message.
 
 LayZ also stops when you press **ESC** on the Mac, push the mouse into a screen corner, or the
 auto-stop time comes (by default a random minute between 18:00 and 18:29, Lisbon time; see
-`.env.example`). It tells you on Telegram whenever it stops. Started with `make run` after the
+`.env.example`). With Telegram, it tells you whenever it stops. Started with `make run` after the
 auto-stop time, it stops at once.
 
 **The screen stays unlocked while LayZ runs, paused or not.** LayZ runs macOS `caffeinate -d`

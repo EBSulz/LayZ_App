@@ -15,9 +15,14 @@ class ConfigError(Exception):
 
 
 @dataclass(frozen=True)
+class TelegramSettings:
+    bot_token: str
+    chat_id: int
+
+
+@dataclass(frozen=True)
 class Settings:
-    telegram_bot_token: str
-    telegram_chat_id: int
+    telegram: TelegramSettings | None  # None: no phone control; LayZ runs from the Mac only.
     timezone: ZoneInfo
     stop_at: time
     stop_jitter_minutes: int
@@ -34,9 +39,17 @@ SETTING_DEFAULTS = {
     "LAYZ_CLICKS_PER_HOUR": "200",
 }
 
-_MISSING_MESSAGES = {
-    "TELEGRAM_BOT_TOKEN": "TELEGRAM_BOT_TOKEN is missing. Get one from @BotFather in Telegram.",
-    "TELEGRAM_CHAT_ID": "TELEGRAM_CHAT_ID is missing. Run `make chat-id` to find yours.",
+# Telegram is optional, but half of it would leave someone thinking the phone works when it
+# does not, so either setting alone is an error.
+_HALF_TELEGRAM_MESSAGES = {
+    "TELEGRAM_BOT_TOKEN": (
+        "TELEGRAM_BOT_TOKEN is missing. Get one from @BotFather in Telegram, "
+        "or clear TELEGRAM_CHAT_ID to run without Telegram."
+    ),
+    "TELEGRAM_CHAT_ID": (
+        "TELEGRAM_CHAT_ID is missing. Press Connect Telegram on the LayZ page (or run "
+        "`make chat-id`), or clear TELEGRAM_BOT_TOKEN to run without Telegram."
+    ),
 }
 
 
@@ -106,19 +119,23 @@ def read_bot_token(env: Mapping[str, str] | None = None) -> str:
     env = os.environ if env is None else env
     token = env.get("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
-        raise ConfigError({"TELEGRAM_BOT_TOKEN": _MISSING_MESSAGES["TELEGRAM_BOT_TOKEN"]})
+        message = "TELEGRAM_BOT_TOKEN is missing. Get one from @BotFather in Telegram."
+        raise ConfigError({"TELEGRAM_BOT_TOKEN": message})
     return token
 
 
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     values = with_defaults(os.environ if env is None else env)
-    errors = {key: message for key, message in _MISSING_MESSAGES.items() if not values[key]}
+    token, chat_id = values["TELEGRAM_BOT_TOKEN"], values["TELEGRAM_CHAT_ID"]
+    errors = {}
+    if bool(token) != bool(chat_id):
+        missing = "TELEGRAM_CHAT_ID" if token else "TELEGRAM_BOT_TOKEN"
+        errors[missing] = _HALF_TELEGRAM_MESSAGES[missing]
     errors |= find_invalid_settings(values)
     if errors:
         raise ConfigError(errors)
     return Settings(
-        telegram_bot_token=values["TELEGRAM_BOT_TOKEN"],
-        telegram_chat_id=int(values["TELEGRAM_CHAT_ID"]),
+        telegram=TelegramSettings(token, int(chat_id)) if token else None,
         timezone=ZoneInfo(values["LAYZ_TIMEZONE"]),
         stop_at=time.fromisoformat(values["LAYZ_STOP_AT"]),
         stop_jitter_minutes=int(values["LAYZ_STOP_JITTER_MINUTES"]),
