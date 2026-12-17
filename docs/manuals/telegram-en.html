@@ -2,12 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LayZ: set up your Telegram bot</title>
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
+<main>
 
 <h1>LayZ: set up your Telegram bot</h1>
+<p class="manual-actions screen-only">
+  <a href="/manuais/telegram-en.pdf">Download PDF</a>
+  <a href="/manuais/telegram" lang="pt-BR">Ler em português</a>
+</p>
 <p class="subtitle">A step-by-step guide, on your phone or your computer. About 10 minutes.</p>
 
 <p>LayZ takes orders from your phone through a Telegram bot that belongs to you and answers only
@@ -16,8 +22,11 @@ making bots. You then give
 LayZ the bot's <strong>token</strong> (its password), and LayZ finds your <strong>chat ID</strong>
 (so the bot answers only you).</p>
 
-<p><strong>Telegram is optional.</strong> Without it, LayZ works from its page on your Mac
-(Start, Pause, Stop, or ESC on the keyboard). This guide adds control from your phone.</p>
+<p><strong>Telegram is optional.</strong> Without it, LayZ works from its control panel on your
+Mac (Iniciar, Pausar, Parar, or ESC on the keyboard). This guide adds control from your phone.</p>
+
+<p><strong>The LayZ pages are in Portuguese.</strong> This guide names each button and field as
+you will see it, with its meaning in brackets the first time.</p>
 
 <div class="box info">
   <strong>You need:</strong> a phone number for a Telegram account, the Telegram app on your
@@ -140,7 +149,7 @@ resume - move it again (the screen must be unlocked)
 status - show the current state
 stop - quit LayZ</pre>
 <p>BotFather answers <em>Success! Command list updated.</em> On a phone, copy the four lines
-from this PDF and paste them; on a computer, the same with Cmd+C and Cmd+V.</p>
+from this guide and paste them; on a computer, the same with Cmd+C and Cmd+V.</p>
 
 <figure>
   <div class="desktop">
@@ -166,19 +175,20 @@ from this PDF and paste them; on a computer, the same with Cmd+C and Cmd+V.</p>
 <h2><span class="step-number">5</span>Connect LayZ to your Telegram</h2>
 <p>LayZ finds your chat ID by itself: you only open your bot once, from a link it gives you.</p>
 <ol>
-  <li>On your Mac, in a terminal inside the LayZ folder, run <code>make ui</code> and open
-      <strong>http://localhost:8765</strong> in your browser.</li>
-  <li>Paste the token into <strong>Telegram bot token</strong>.</li>
-  <li>Press <strong>Connect Telegram</strong>. The page saves the token and shows a QR code and a
-      link, valid for 10 minutes.</li>
+  <li>On your Mac, in a terminal inside the LayZ folder, run <code>make ui</code>, open
+      <strong>http://localhost:8765</strong> in your browser and go to <strong>Painel</strong>
+      (control panel).</li>
+  <li>Paste the token into <strong>Token do bot do Telegram</strong> (Telegram bot token).</li>
+  <li>Press <strong>Conectar Telegram</strong> (Connect Telegram). The page saves the token and
+      shows a QR code and a link, valid for 10 minutes.</li>
   <li><strong>Phone:</strong> point the camera at the QR code and open the link in Telegram.
-      <strong>Computer:</strong> click <em>open your bot</em>.</li>
+      <strong>Computer:</strong> click <em>abra o seu bot</em> (open your bot).</li>
   <li>Telegram opens your bot: tap <strong>Start</strong>. The bot answers <em>Connected!</em>
-      and the page fills in <strong>Telegram chat ID</strong> by itself.</li>
+      and the page fills in <strong>Chat ID do Telegram</strong> (Telegram chat ID) by itself.</li>
 </ol>
 <figure>
-  <img class="screenshot" src="images/layz-connect.png" alt="The LayZ page after pressing Connect Telegram: a QR code, a link to open the bot and a waiting message.">
-  <figcaption>The LayZ page, waiting for you to tap Start. Example only: do not scan this code.</figcaption>
+  <img class="screenshot" src="images/layz-connect.png" alt="The LayZ control panel after pressing Conectar Telegram: a QR code, a link to open the bot and a waiting message.">
+  <figcaption>The LayZ control panel, waiting for you to tap Start. Example only: do not scan this code.</figcaption>
 </figure>
 <div class="box info">
   No <strong>Start</strong> button, because you already talked to your bot? Send it the code the
@@ -188,14 +198,14 @@ from this PDF and paste them; on a computer, the same with Cmd+C and Cmd+V.</p>
 
 <h2><span class="step-number">6</span>Try it</h2>
 <ol>
-  <li>On the LayZ page, press <strong>Start</strong>.</li>
+  <li>On the LayZ control panel, press <strong>Iniciar</strong> (Start).</li>
   <li>Your bot sends you <em>LayZ started</em>, with the commands.</li>
   <li>Send <code>/status</code> (or pick it from the menu). The bot answers with the state and
       the auto-stop time.</li>
 </ol>
 <figure>
-  <img class="screenshot" src="images/layz-control.png" alt="The Control section of the LayZ page, with the Start button.">
-  <figcaption>Start on the LayZ page.</figcaption>
+  <img class="screenshot" src="images/layz-control.png" alt="The Controle section of the LayZ control panel, with the Iniciar (Start) button.">
+  <figcaption>Iniciar (Start) on the LayZ control panel.</figcaption>
 </figure>
 <figure>
     <div class="phone">
@@ -214,23 +224,26 @@ from this PDF and paste them; on a computer, the same with Cmd+C and Cmd+V.</p>
 <table>
   <tr><th>What you see</th><th>What to do</th></tr>
   <tr><td>The bot never writes to you.</td>
-      <td>Check the token and the chat ID on the LayZ page, then press Stop and Start. The
-          <strong>Log</strong> at the bottom of the page shows Telegram errors.</td></tr>
+      <td>Check the token and the chat ID on the LayZ control panel, then press Parar (Stop) and
+          Iniciar (Start). The <strong>Log</strong> at the bottom of the panel shows Telegram
+          errors.</td></tr>
   <tr><td>BotFather says the username is taken or invalid.</td>
       <td>Pick another one that ends in <code>bot</code>, with letters, numbers and _ only.</td></tr>
-  <tr><td>Connect Telegram says to stop LayZ.</td>
-      <td>Press Stop first: while LayZ runs, it reads the bot's messages itself.</td></tr>
+  <tr><td>Conectar Telegram says <em>Stop LayZ before connecting Telegram</em>.</td>
+      <td>Press Parar (Stop) first: while LayZ runs, it reads the bot's messages itself.</td></tr>
   <tr><td>The page keeps waiting after you tapped Start.</td>
       <td>Send the code the page shows to your bot as a message. If the code expired, press
-          Connect Telegram again.</td></tr>
+          Conectar Telegram again.</td></tr>
   <tr><td>You use LayZ from the terminal only (<code>make run</code>).</td>
       <td>Send your bot a message, then run <code>make chat-id</code> and copy the number into
           <code>.env</code>.</td></tr>
   <tr><td>Someone else writes to your bot.</td>
       <td>Nothing happens: the bot ignores every chat but yours.</td></tr>
   <tr><td>The token leaked.</td>
-      <td>Send <code>/token</code> to BotFather to get a new one, and save it on the LayZ page.</td></tr>
+      <td>Send <code>/token</code> to BotFather to get a new one, and save it on the LayZ control
+          panel.</td></tr>
 </table>
 
+</main>
 </body>
 </html>

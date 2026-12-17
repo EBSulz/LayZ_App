@@ -13,6 +13,7 @@ from layz.telegram_api import TelegramError
 from layz.ui.log_buffer import LogBuffer
 from layz.ui.runner import Runner, RunnerError
 from layz.ui.server import create_app
+from layz.ui.site import MANUALS
 
 LISBON = ZoneInfo("Europe/Lisbon")
 AFTERNOON = datetime(2026, 12, 17, 14, 0, tzinfo=LISBON)
@@ -198,11 +199,56 @@ def client(env_path: Path, click_pad: ClickPad, telegram: FakeTelegram) -> TestC
         yield test_client
 
 
-def test_page_is_served(client: TestClient) -> None:
-    response = client.get("/")
+@pytest.mark.parametrize(
+    ("path", "title", "current_link"),
+    [
+        ("/", "<title>LayZ</title>", '<a href="/" aria-current="page">'),
+        ("/app", "<title>LayZ · Painel</title>", '<a href="/app" aria-current="page">'),
+        ("/manuais", "<title>LayZ · Manuais</title>", '<a href="/manuais" aria-current="page">'),
+    ],
+)
+def test_site_pages_are_served_with_the_top_bar_marking_their_tab(
+    client: TestClient, path: str, title: str, current_link: str
+) -> None:
+    response = client.get(path)
 
     assert response.status_code == 200
-    assert "<title>LayZ</title>" in response.text
+    assert title in response.text
+    assert '<nav class="site-nav"' in response.text
+    assert response.text.count('aria-current="page"') == 1
+    assert current_link in response.text
+
+
+@pytest.mark.parametrize("slug", sorted(MANUALS))
+def test_every_manual_is_served_under_the_manuals_tab(client: TestClient, slug: str) -> None:
+    response = client.get(f"/manuais/{slug}")
+
+    assert response.status_code == 200
+    assert '<a href="/manuais" aria-current="page">' in response.text
+    assert '<link rel="stylesheet" href="guide.css">' in response.text
+
+
+@pytest.mark.parametrize("slug", sorted(MANUALS))
+def test_every_manual_has_its_pdf(client: TestClient, slug: str) -> None:
+    response = client.get(f"/manuais/{slug}.pdf")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.content.startswith(b"%PDF")
+    assert MANUALS[slug].pdf in response.headers["content-disposition"]
+
+
+def test_manual_styles_and_images_are_served(client: TestClient) -> None:
+    assert client.get("/manuais/guide.css").headers["content-type"].startswith("text/css")
+    assert client.get("/manuais/images/layz-control.png").headers["content-type"] == "image/png"
+    assert client.get("/static/nav.css").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "path", ["/manuais/unknown", "/manuais/unknown.pdf", "/manuais/..%2F..%2Fpyproject.toml"]
+)
+def test_only_listed_manuals_are_served(client: TestClient, path: str) -> None:
+    assert client.get(path).status_code == 404
 
 
 def test_settings_include_defaults_for_missing_values(client: TestClient) -> None:

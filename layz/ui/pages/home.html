@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayZ</title>
+<link rel="stylesheet" href="/static/site.css">
+<style>
+  .wrap { max-width: 1040px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+  section { padding: 56px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  h1 {
+    margin: 0 0 18px; font-size: clamp(34px, 4.8vw, 52px); line-height: 1.06;
+    letter-spacing: -0.035em;
+  }
+  h1 .second { color: var(--accent); display: block; }
+  h2 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; line-height: 1.2; }
+  h3 { margin: 0 0 6px; font-size: 17px; }
+  .lead { font-size: 19px; color: var(--muted); max-width: 34em; margin: 0 0 28px; }
+  .section-lead { color: var(--muted); margin: 0 0 28px; max-width: 40em; }
+  .eyebrow {
+    display: inline-block; margin: 0 0 16px; font-size: 13px; font-weight: 600; color: var(--muted);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .actions .button { padding: 11px 22px; font-size: 16px; }
+
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; padding-top: 64px; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+
+  /* A make-believe window: the cursor glides and clicks by itself. */
+  .scene { margin: 0; }
+  .frame { position: relative; }
+  .window {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.25);
+  }
+  .titlebar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .titlebar span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .window svg { display: block; width: 100%; height: auto; }
+  .skeleton { fill: var(--line); }
+  .trail { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 7; opacity: 0.5; }
+  .ripple { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .cursor { fill: #ffffff; stroke: #1c1917; stroke-width: 1.2; stroke-linejoin: round; }
+  .chip {
+    position: absolute; display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.3);
+  }
+  .chip.status { top: -16px; right: -10px; }
+  .chip.count { bottom: -18px; left: -12px; color: var(--muted); font-weight: 500; }
+  .chip.count strong { color: var(--text); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
+  .caption { text-align: right; color: var(--muted); font-size: 13px; margin: 26px 0 0; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .card p { margin: 0; color: var(--muted); }
+  .card .icon {
+    display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 14px;
+    border-radius: 10px; background: var(--accent-soft); font-size: 20px;
+  }
+
+  .steps { counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .step { position: relative; padding: 0 0 0 52px; }
+  .step::before {
+    counter-increment: step; content: counter(step); position: absolute; left: 0; top: -2px;
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); color: var(--on-accent); font-weight: 700;
+  }
+  .step p { margin: 0; color: var(--muted); }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 20px; }
+  details + details { margin-top: 10px; }
+  summary { cursor: pointer; padding: 16px 0; font-weight: 600; }
+  details p { margin: 0 0 16px; color: var(--muted); }
+
+  .closing { text-align: center; }
+  .closing .actions { justify-content: center; }
+  .closing p { color: var(--muted); margin: 0 0 24px; }
+  footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <section class="wrap hero">
+    <div>
+      <p class="eyebrow">Para Mac · roda só no seu computador</p>
+      <h1>Cansado de fingir que está trabalhando?
+        <span class="second">A gente finge por você.</span></h1>
+      <p class="lead">O LayZ mexe o mouse e clica por você, num ritmo de gente, para o Mac não
+        dormir e o Teams não te dar como ausente enquanto você lê, pensa ou está numa reunião
+        de verdade.</p>
+      <div class="actions">
+        <a class="button primary" href="/app">Abrir o Painel</a>
+        <a class="button" href="/manuais/primeiros-passos">Como começar</a>
+      </div>
+    </div>
+
+    <figure class="scene" aria-label="Ilustração: um ponteiro de mouse desliza e clica sozinho numa janela.">
+      <div class="frame">
+      <div class="window">
+        <div class="titlebar"><span></span><span></span><span></span></div>
+        <svg viewBox="0 0 400 250" role="presentation">
+          <rect class="skeleton" x="40" y="34" width="180" height="12" rx="6"/>
+          <rect class="skeleton" x="40" y="62" width="300" height="8" rx="4" opacity="0.7"/>
+          <rect class="skeleton" x="40" y="80" width="270" height="8" rx="4" opacity="0.7"/>
+          <rect class="skeleton" x="40" y="98" width="285" height="8" rx="4" opacity="0.7"/>
+          <rect class="skeleton" x="40" y="130" width="140" height="70" rx="8" opacity="0.5"/>
+          <rect class="skeleton" x="196" y="130" width="140" height="70" rx="8" opacity="0.5"/>
+          <path id="glide" class="trail"
+                d="M70,200 C110,80 200,60 240,120 S340,210 320,90 S200,40 150,150 S60,190 70,200"/>
+          <!-- Each ripple loops with the cursor and plays while it rests on its click point. -->
+          <circle class="ripple" data-at="0.22" r="0">
+            <animate attributeName="r" values="0;0;16;16" keyTimes="0;0.24;0.32;1" dur="9s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;0.24;0.32;1" dur="9s" repeatCount="indefinite"/>
+          </circle>
+          <circle class="ripple" data-at="0.62" r="0">
+            <animate attributeName="r" values="0;0;16;16" keyTimes="0;0.7;0.78;1" dur="9s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;0.7;0.78;1" dur="9s" repeatCount="indefinite"/>
+          </circle>
+          <path class="cursor" d="M0,0 L0,17 L4.6,12.8 L7.6,19.6 L10.4,18.4 L7.4,11.6 L13,11.4 Z">
+            <animateMotion dur="9s" repeatCount="indefinite" rotate="0"
+                           keyPoints="0;0.22;0.22;0.62;0.62;1" keyTimes="0;0.24;0.3;0.7;0.76;1"
+                           calcMode="linear">
+              <mpath href="#glide"/>
+            </animateMotion>
+          </path>
+        </svg>
+      </div>
+      <div class="chip status"><span class="dot"></span>Disponível</div>
+      <div class="chip count">Cliques nesta hora: <strong>203</strong></div>
+      </div>
+      <figcaption class="caption">Você, segundo o seu status.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap">
+    <h2>O problema não é você. É a bolinha.</h2>
+    <p class="section-lead">O trabalho que dá para ver nem sempre é o trabalho que importa. Mas é
+      o que aparece.</p>
+    <div class="cards">
+      <article class="card">
+        <div class="icon" aria-hidden="true">🤔</div>
+        <h3>Pensar não mexe o mouse</h3>
+        <p>Vinte minutos lendo uma especificação com atenção e, para o computador, você saiu para
+          almoçar.</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">🟡</div>
+        <h3>A bolinha amarela fala mais alto</h3>
+        <p>Ninguém vê o e-mail bem escrito. Todo mundo vê o “Ausente” às 14h03.</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">📊</div>
+        <h3>Tem gente contando cliques</h3>
+        <p>Algumas empresas medem atividade em cliques por hora. Produtividade, segundo uma
+          planilha.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>O que o LayZ faz enquanto você trabalha de verdade</h2>
+    <p class="section-lead">Tudo no seu Mac, sem conta, sem nuvem, sem relatório para ninguém.</p>
+    <div class="cards">
+      <article class="card">
+        <div class="icon" aria-hidden="true">↔️</div>
+        <h3>Mexe o mouse</h3>
+        <p>Desliza o ponteiro pelo meio da tela, em movimentos de 1 a 8 segundos. Longe dos
+          cantos, onde o macOS esconde os seus atalhos.</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">👆</div>
+        <h3>Clica com moderação</h3>
+        <p>Uns 200 cliques por hora, com intervalos que variam como os de uma pessoa. Só nas
+          laterais vazias da própria página, para não apertar nada importante.</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">☕</div>
+        <h3>Segura a tela acordada</h3>
+        <p>Enquanto ele roda, o Mac não bloqueia a tela por inatividade, mesmo com a regra de
+          bloqueio da empresa.</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">🕕</div>
+        <h3>Vai embora no horário</h3>
+        <p>Para sozinho num minuto sorteado depois do horário que você escolher. Ninguém sai às
+          18:00:00 em ponto.</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">📱</div>
+        <h3>Obedece ao celular</h3>
+        <p>Com o Telegram, que é opcional, você pausa, retoma e para o LayZ de onde estiver.</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">⎋</div>
+        <h3>Sai do caminho na hora</h3>
+        <p>ESC no teclado, ou o mouse num canto da tela, e ele para na hora. Sem drama.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Como funciona</h2>
+    <p class="section-lead">Três passos. O terceiro é o mais difícil.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>Ajuste</h3>
+        <p>No Painel, escolha a hora de parar e quantos cliques por hora.</p>
+      </div>
+      <div class="step">
+        <h3>Aperte Iniciar</h3>
+        <p>Deixe a aba do Painel na frente, para os cliques caírem no lugar certo.</p>
+      </div>
+      <div class="step">
+        <h3>Vá trabalhar</h3>
+        <p>De verdade. O LayZ cuida das aparências.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Perguntas que ninguém faz em voz alta</h2>
+    <p class="section-lead">As outras estão nas <a href="/manuais/perguntas">perguntas
+      frequentes</a>.</p>
+    <details>
+      <summary>O LayZ trabalha por mim?</summary>
+      <p>Não. Ele só finge. O trabalho continua sendo seu. Sentimos muito.</p>
+    </details>
+    <details>
+      <summary>Alguém fica sabendo o que eu faço aqui?</summary>
+      <p>A página só abre neste Mac, e as configurações ficam num arquivo dele. Nada sai daqui,
+        a não ser as mensagens do seu bot do Telegram, se você o ligar.</p>
+    </details>
+    <details>
+      <summary>E se eu precisar do mouse?</summary>
+      <p>Aperte Pausar ou ESC. Disputar o ponteiro com o LayZ não é uma boa ideia: ele é
+        persistente.</p>
+    </details>
+    <details>
+      <summary>Funciona no Windows?</summary>
+      <p>Ainda não. Por enquanto, só no macOS.</p>
+    </details>
+  </section>
+
+  <section class="wrap closing">
+    <h2>Pronto para parecer ocupado?</h2>
+    <p>O LayZ cuida da bolinha. As entregas continuam com você.</p>
+    <div class="actions">
+      <a class="button primary" href="/app">Abrir o Painel</a>
+      <a class="button" href="/manuais">Ver os manuais</a>
+    </div>
+  </section>
+</main>
+<footer class="wrap">LayZ · roda só no seu Mac, em localhost.</footer>
+
+<script>
+  // Puts each ripple where the cursor rests, a share of the way along its path.
+  const glide = document.getElementById("glide");
+  for (const ripple of document.querySelectorAll(".ripple")) {
+    const point = glide.getPointAtLength(glide.getTotalLength() * Number(ripple.dataset.at));
+    ripple.setAttribute("cx", point.x);
+    ripple.setAttribute("cy", point.y);
+  }
+  // The cursor animation is decoration: hold it still for people who ask for less motion.
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelector(".scene svg").pauseAnimations();
+  }
+</script>
+</body>
+</html>

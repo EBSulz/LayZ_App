@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayZ · Manuais</title>
+<link rel="stylesheet" href="/static/site.css">
+<style>
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { margin: 0 0 8px; font-size: 34px; letter-spacing: -0.02em; }
+  .lead { color: var(--muted); margin: 0 0 32px; font-size: 17px; }
+  .manuals { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .manual {
+    display: grid; grid-template-rows: auto auto 1fr auto auto; background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; padding: 22px;
+  }
+  .manual .icon {
+    display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 14px;
+    border-radius: 10px; background: var(--accent-soft); font-size: 20px;
+  }
+  .manual h2 { margin: 0 0 6px; font-size: 19px; }
+  .manual p { margin: 0 0 18px; color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .manual .pdfs { margin: 12px 0 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Manuais</h1>
+  <p class="lead">Leia aqui ou baixe em PDF para mandar a quem precisar.</p>
+
+  <div class="manuals">
+    <article class="manual">
+      <div class="icon" aria-hidden="true">🚀</div>
+      <h2>Primeiros passos</h2>
+      <p>Instalar, dar as permissões do macOS, ajustar o horário e apertar Iniciar. Também: como
+        pausar e como parar.</p>
+      <div class="links">
+        <a class="button primary" href="/manuais/primeiros-passos">Ler</a>
+      </div>
+      <p class="pdfs"><a href="/manuais/primeiros-passos.pdf">Baixar PDF</a></p>
+    </article>
+
+    <article class="manual">
+      <div class="icon" aria-hidden="true">📱</div>
+      <h2>Telegram</h2>
+      <p>Opcional. Criar o seu bot no BotFather e conectar o LayZ ao celular com um QR code, para
+        pausar, retomar e parar de longe.</p>
+      <div class="links">
+        <a class="button primary" href="/manuais/telegram">Ler</a>
+        <a class="button" href="/manuais/telegram-en" lang="en">Read in English</a>
+      </div>
+      <p class="pdfs">PDF: <a href="/manuais/telegram.pdf">português</a> ·
+        <a href="/manuais/telegram-en.pdf" lang="en">English</a></p>
+    </article>
+
+    <article class="manual">
+      <div class="icon" aria-hidden="true">👆</div>
+      <h2>Cliques</h2>
+      <p>Onde o LayZ clica, quantas vezes, por que o ritmo varia e o que fazer quando ele pula um
+        clique.</p>
+      <div class="links">
+        <a class="button primary" href="/manuais/cliques">Ler</a>
+      </div>
+      <p class="pdfs"><a href="/manuais/cliques.pdf">Baixar PDF</a></p>
+    </article>
+
+    <article class="manual">
+      <div class="icon" aria-hidden="true">💬</div>
+      <h2>Perguntas frequentes</h2>
+      <p>O LayZ parou sozinho, a tela bloqueou, o ESC não funciona, a porta já está em uso, e
+        outros mistérios.</p>
+      <div class="links">
+        <a class="button primary" href="/manuais/perguntas">Ler</a>
+      </div>
+      <p class="pdfs"><a href="/manuais/perguntas.pdf">Baixar PDF</a></p>
+    </article>
+  </div>
+</main>
+</body>
+</html>

@@ -20,8 +20,8 @@ That is enough to use LayZ from the Mac. For phone control, also set up Telegram
    [English](docs/LayZ-Telegram-setup-EN.pdf), [Português](docs/LayZ-Telegram-setup-PT.pdf).
 4. **Configure:** `cp .env.example .env` and paste the token into `TELEGRAM_BOT_TOKEN`, or
    paste it in the page from `make ui` (see [Use](#use)).
-5. **Connect your chat:** on the page from `make ui`, press **Connect Telegram**, open the link
-   or QR code it shows and tap **Start** in Telegram. LayZ saves your chat id by itself.
+5. **Connect your chat:** on the control panel from `make ui`, press **Conectar Telegram**
+   (Connect Telegram), open the link or QR code it shows and tap **Start** in Telegram. LayZ saves your chat id by itself.
    Terminal only? Send any message to your bot, run `make chat-id` and copy the line it prints
    into `.env`.
 
@@ -29,9 +29,11 @@ That is enough to use LayZ from the Mac. For phone control, also set up Telegram
 
 Start it while the Mac is unlocked, in one of two ways:
 
-- **From the page:** `make ui`, then open <http://localhost:8765>. Edit the settings (they are
-  saved to `.env`) and press **Start**. The page also pauses, resumes and stops LayZ, and
-  shows its status and log. Settings saved while LayZ runs apply from the next Start. The page
+- **From the site:** `make ui`, then open <http://localhost:8765>. The site is in Portuguese
+  and has three tabs: **Início** (what LayZ is), **Painel** (the control panel) and **Manuais**
+  (the manuals, also as PDF). On the Painel, edit the settings (they are saved to `.env`) and
+  press **Iniciar** (Start). It also pauses, resumes and stops LayZ, and shows its status and
+  log; status, errors and log stay in English. Settings saved while LayZ runs apply from the next Start. The page
   refuses to start after the day's stop time. Ctrl+C in the terminal quits LayZ and the page.
 - **From the terminal:** `make run`, which reads `.env` as it is.
 
@@ -62,8 +64,8 @@ Started from the page, LayZ also clicks, by default about 200 times an hour (`LA
 0 to 600; 0 turns clicks off). The gap between clicks follows a normal distribution around the
 average (for 200 an hour: 18 s, give or take about 5 s), so the pace is never even.
 
-It only clicks the empty sides of the LayZ page, so **leave the page open and in front, at 100%
-zoom**. The page measures its empty sides itself, so they follow the monitor and window size.
+It only clicks the empty sides of the Painel page, below the top bar, so **leave the Painel open
+and in front, at 100% zoom**. The page measures its empty sides itself, so they follow the monitor and window size.
 Before each click LayZ checks with macOS that the LayZ window is the front one at that point,
 and after it the page confirms the click landed. When it is not safe (tab hidden, another window
 on top, window too narrow, other zoom) LayZ skips the click and says why on the page; it clicks
@@ -77,7 +79,7 @@ next Start. `make run` never clicks.
 | `make test` | Unit tests (no Telegram or mouse needed) |
 | `make lint` / `make format-check` | Ruff |
 | `make format` | Formats the code |
-| `make docs-pdf` | Renders the Telegram setup guides in `docs/telegram-setup/` to PDF (needs Google Chrome) |
+| `make docs-pdf` | Renders the manuals in `docs/manuals/` to PDF in `docs/` (needs Google Chrome). Run it after editing a manual |
 
 ## Roadmap
 

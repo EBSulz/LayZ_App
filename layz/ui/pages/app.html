@@ -1,25 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LayZ</title>
+<title>LayZ · Painel</title>
+<link rel="stylesheet" href="/static/site.css">
 <style>
-  :root {
-    --bg: #f5f5f4; --card: #ffffff; --text: #1c1917; --muted: #78716c; --line: #e7e5e4;
-    --accent: #2563eb; --on-accent: #ffffff; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1c1917; --card: #292524; --text: #f5f5f4; --muted: #a8a29e; --line: #44403c;
-      --accent: #60a5fa; --on-accent: #0b1220; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
   main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; display: grid; gap: 20px; }
   header { display: flex; align-items: center; justify-content: space-between; }
   h1 { margin: 0; font-size: 26px; }
@@ -33,7 +19,7 @@
   section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
   .pill {
     padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
-    border: 1px solid currentColor; text-transform: capitalize;
+    border: 1px solid currentColor;
   }
   .pill[data-state="running"] { color: var(--ok); }
   .pill[data-state="paused"], .pill[data-state="stopping"] { color: var(--warn); }
@@ -42,12 +28,6 @@
   #stop-reason { color: var(--muted); margin: 0; min-height: 1.5em; }
   #clicks-status { color: var(--muted); margin: 0 0 14px; min-height: 1.5em; }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-  button {
-    font: inherit; font-weight: 600; padding: 8px 18px; border-radius: 8px; cursor: pointer;
-    border: 1px solid var(--line); background: var(--card); color: var(--text);
-  }
-  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
   .message { margin: 12px 0 0; min-height: 1.5em; white-space: pre-line; }
   .message.error { color: var(--bad); }
   form { display: grid; gap: 16px; }
@@ -68,7 +48,6 @@
   #pairing[hidden] { display: none; }
   #pairing-qr svg { display: block; background: #fff; border-radius: 6px; }
   #pairing p { margin: 0 0 6px; }
-  a { color: var(--accent); }
   .row label { grid-template-rows: auto 1fr auto auto; }
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
   pre {
@@ -80,95 +59,96 @@
 <body>
 <main>
   <header>
-    <h1>LayZ</h1>
-    <span id="state-pill" class="pill" data-state="not started">not started</span>
+    <h1>Painel</h1>
+    <span id="state-pill" class="pill" data-state="not started">Não iniciado</span>
   </header>
 
   <section aria-labelledby="control-title">
-    <h2 id="control-title">Control</h2>
-    <p id="status-text">Loading…</p>
+    <h2 id="control-title">Controle</h2>
+    <p id="status-text">Carregando…</p>
     <p id="stop-reason"></p>
     <p id="clicks-status"></p>
     <div class="buttons">
-      <button id="start" class="primary" disabled>Start</button>
-      <button id="pause" disabled>Pause</button>
-      <button id="resume" disabled>Resume</button>
-      <button id="stop" disabled>Stop</button>
+      <button id="start" class="primary" disabled>Iniciar</button>
+      <button id="pause" disabled>Pausar</button>
+      <button id="resume" disabled>Retomar</button>
+      <button id="stop" disabled>Parar</button>
     </div>
     <p id="control-message" class="message" role="status"></p>
   </section>
 
   <section aria-labelledby="settings-title">
-    <h2 id="settings-title">Settings</h2>
+    <h2 id="settings-title">Configurações</h2>
     <form id="settings">
       <fieldset>
-        <legend>Phone control with Telegram (optional)</legend>
-        <p class="hint">Without it, LayZ runs from this page only: Start, Pause and Stop here, or
-          ESC on the keyboard. With it, you can also pause, resume and stop from your phone.
-          Leave both fields empty to skip it.</p>
-        <label>Telegram bot token
-          <span class="hint">From @BotFather in Telegram (/newbot).</span>
+        <legend>Controle pelo celular com Telegram (opcional)</legend>
+        <p class="hint">Sem ele, o LayZ roda só por esta página: Iniciar, Pausar e Parar aqui, ou
+          ESC no teclado. Com ele, você também pausa, retoma e para pelo celular. Para não usar,
+          deixe os dois campos vazios. Passo a passo no
+          <a href="/manuais/telegram">manual do Telegram</a>.</p>
+        <label>Token do bot do Telegram
+          <span class="hint">Vem do @BotFather no Telegram (/newbot).</span>
           <span class="with-button">
             <input name="TELEGRAM_BOT_TOKEN" type="password" autocomplete="off" spellcheck="false">
-            <button type="button" id="toggle-token" aria-pressed="false">Show</button>
+            <button type="button" id="toggle-token" aria-pressed="false">Mostrar</button>
           </span>
           <span class="field-error" data-for="TELEGRAM_BOT_TOKEN"></span>
         </label>
-        <label>Telegram chat ID
-          <span class="hint">Your own chat; the bot ignores everyone else. Press Connect Telegram to
-            fill it in.</span>
+        <label>Chat ID do Telegram
+          <span class="hint">O seu próprio chat: o bot ignora todos os outros. Aperte Conectar
+            Telegram para preencher.</span>
           <span class="with-button">
             <input name="TELEGRAM_CHAT_ID" inputmode="numeric" autocomplete="off">
-            <button type="button" id="connect-telegram">Connect Telegram</button>
+            <button type="button" id="connect-telegram">Conectar Telegram</button>
           </span>
           <span class="field-error" data-for="TELEGRAM_CHAT_ID"></span>
         </label>
         <div id="pairing" hidden aria-live="polite">
           <div id="pairing-qr"></div>
           <div>
-            <p><strong>On your phone:</strong> scan this code with the camera and tap
-              <strong>Start</strong> in Telegram.</p>
-            <p><strong>On this computer:</strong> <a id="pairing-link" target="_blank" rel="noopener">open
-              your bot</a> and tap <strong>Start</strong>.</p>
-            <p class="hint">No Start button? Send <code id="pairing-code"></code> to
+            <p><strong>No celular:</strong> aponte a câmera para este código e toque em
+              <strong>Iniciar</strong> no Telegram.</p>
+            <p><strong>Neste computador:</strong> <a id="pairing-link" target="_blank" rel="noopener">abra
+              o seu bot</a> e toque em <strong>Iniciar</strong>.</p>
+            <p class="hint">Sem o botão Iniciar? Mande <code id="pairing-code"></code> para
               <span id="pairing-bot"></span>.</p>
             <p id="pairing-status" class="hint"></p>
           </div>
         </div>
       </fieldset>
       <div class="row">
-        <label>Stop at
-          <span class="hint">LayZ stops by itself after this time.</span>
+        <label>Parar às
+          <span class="hint">O LayZ para sozinho depois deste horário.</span>
           <input name="LAYZ_STOP_AT" type="time">
           <span class="field-error" data-for="LAYZ_STOP_AT"></span>
         </label>
-        <label>Random extra minutes
-          <span class="hint">Stops at a random minute in this window.</span>
+        <label>Minutos extras aleatórios
+          <span class="hint">Para num minuto sorteado dentro desta janela.</span>
           <input name="LAYZ_STOP_JITTER_MINUTES" type="number" min="0" step="1">
           <span class="field-error" data-for="LAYZ_STOP_JITTER_MINUTES"></span>
         </label>
-        <label>Timezone
-          <span class="hint">Winter time; daylight saving follows the city.</span>
+        <label>Fuso horário
+          <span class="hint">Horário de inverno; o horário de verão segue a cidade.</span>
           <select name="LAYZ_TIMEZONE"></select>
           <span class="field-error" data-for="LAYZ_TIMEZONE"></span>
         </label>
       </div>
-      <label>Clicks per hour
-        <span class="hint">LayZ clicks only the empty sides of this page, so keep it open and in
-          front, at 100% zoom. The gap between clicks varies around the average. 0 turns clicks
-          off.</span>
+      <label>Cliques por hora
+        <span class="hint">O LayZ só clica nas laterais vazias desta página: deixe esta aba aberta,
+          na frente e com zoom de 100%. O intervalo entre os cliques varia em torno da média. 0
+          desliga os cliques. <a href="/manuais/cliques">Como funcionam os cliques</a>.</span>
         <input name="LAYZ_CLICKS_PER_HOUR" type="number" min="0" max="600" step="1">
         <span class="hint" id="clicks-pace" aria-live="polite"></span>
         <span class="field-error" data-for="LAYZ_CLICKS_PER_HOUR"></span>
       </label>
-      <div class="buttons"><button type="submit" class="primary">Save</button></div>
+      <div class="buttons"><button type="submit" class="primary">Salvar</button></div>
     </form>
     <p id="settings-message" class="message" role="status"></p>
   </section>
 
   <section aria-labelledby="log-title">
     <h2 id="log-title">Log</h2>
-    <pre id="log">No log lines yet.</pre>
+    <pre id="log">Nenhuma linha no log ainda.</pre>
   </section>
 </main>
 
@@ -178,6 +158,11 @@
   const buttons = Object.fromEntries(
     ["start", "pause", "resume", "stop"].map((id) => [id, document.getElementById(id)])
   );
+  // The API speaks in English state names; the page shows them in Portuguese.
+  const stateLabels = {
+    "not started": "Não iniciado", running: "Rodando", paused: "Pausado",
+    stopping: "Parando", stopped: "Parado",
+  };
   const enabledButtons = {
     "not started": ["start"], stopped: ["start"], running: ["pause", "stop"],
     paused: ["resume", "stop"], stopping: [],
@@ -200,18 +185,18 @@
 
   function renderStatus(status) {
     const pill = document.getElementById("state-pill");
-    pill.textContent = status.state;
+    pill.textContent = stateLabels[status.state] || status.state;
     pill.dataset.state = status.state;
     document.getElementById("status-text").textContent = status.text;
     document.getElementById("stop-reason").textContent =
-      status.reason ? `Stopped: ${status.reason}.` : "";
+      status.reason ? `Parou: ${status.reason}.` : "";
     document.getElementById("clicks-status").textContent = status.clicks || "";
     for (const [id, button] of Object.entries(buttons)) {
       button.disabled = !enabledButtons[status.state].includes(id);
     }
     const log = document.getElementById("log");
     const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
-    log.textContent = status.log.length ? status.log.join("\n") : "No log lines yet.";
+    log.textContent = status.log.length ? status.log.join("\n") : "Nenhuma linha no log ainda.";
     if (atBottom) log.scrollTop = log.scrollHeight;
   }
 
@@ -221,7 +206,7 @@
       renderStatus(data);
     } catch {
       document.getElementById("status-text").textContent =
-        "The LayZ UI server is not running. Start it with `make ui`.";
+        "O servidor do LayZ não está rodando. Inicie com `make ui` no terminal.";
       Object.values(buttons).forEach((button) => (button.disabled = true));
     }
   }
@@ -261,7 +246,7 @@
         "aria-invalid", String(Boolean(errors[element.dataset.for]))
       );
     }
-    showMessage("settings-message", ok ? data.message : "Fix the fields marked in red.", !ok);
+    showMessage("settings-message", ok ? data.message : "Corrija os campos marcados em vermelho.", !ok);
     return ok;
   }
 
@@ -288,15 +273,15 @@
       clearInterval(pairingTimer);
       pairingPanel.hidden = true;
       form.elements.TELEGRAM_CHAT_ID.value = data.chat_id;
-      const who = data.name ? ` to ${data.name}` : "";
-      showMessage("settings-message", `Telegram connected${who}. Chat ID saved.`);
+      const who = data.name ? ` (${data.name})` : "";
+      showMessage("settings-message", `Telegram conectado${who}. Chat ID salvo.`);
     } else if (data.state === "expired") {
       clearInterval(pairingTimer);
-      showPairingStatus("The code expired. Press Connect Telegram again.");
+      showPairingStatus("O código expirou. Aperte Conectar Telegram de novo.");
     } else {
       showPairingStatus(data.warning
-        ? `Waiting for Telegram… (${data.warning})`
-        : "Waiting for you to tap Start in Telegram…");
+        ? `Esperando o Telegram… (${data.warning})`
+        : "Esperando você tocar em Iniciar no Telegram…");
     }
   }
 
@@ -312,7 +297,7 @@
     document.getElementById("pairing-link").href = data.link;
     document.getElementById("pairing-code").textContent = data.code;
     document.getElementById("pairing-bot").textContent = data.bot;
-    showPairingStatus(`Waiting for you to tap Start in Telegram… The code works for ${data.expires_in_minutes} minutes.`);
+    showPairingStatus(`Esperando você tocar em Iniciar no Telegram… O código vale por ${data.expires_in_minutes} minutos.`);
     pairingPanel.hidden = false;
     clearInterval(pairingTimer);
     pairingTimer = setInterval(checkPairing, POLL_MS);
@@ -322,14 +307,15 @@
     const input = form.elements.TELEGRAM_BOT_TOKEN;
     const show = input.type === "password";
     input.type = show ? "text" : "password";
-    event.target.textContent = show ? "Hide" : "Show";
+    event.target.textContent = show ? "Ocultar" : "Mostrar";
     event.target.setAttribute("aria-pressed", String(show));
   });
 
-  // Clicks land only on the empty sides of this page, outside <main>. The page measures them
-  // itself, so they follow the monitor size, the window size and where the window is.
+  // Clicks land only on the empty sides of this page, outside <main> and below the top bar,
+  // whose links would leave the page. The page measures them itself, so they follow the
+  // monitor size, the window size and where the window is.
   const SIDE_INSET = 24;       // Keeps clicks off the window edge, where the Dock may pop up.
-  const TOP_MARGIN = 40;
+  const TOP_MARGIN = 40;       // Below the top bar.
   const BOTTOM_MARGIN = 120;   // Keeps clicks off the Dock, which may sit under the window.
   const MIN_SIDE_WIDTH = 40;
   const MIN_SIDE_HEIGHT = 100;
@@ -346,14 +332,15 @@
     const pageLeft = screenX;
     const pageTop = screenY + outerHeight - innerHeight;
     const content = document.querySelector("main").getBoundingClientRect();
+    const areaTop = document.querySelector(".site-nav").getBoundingClientRect().bottom + TOP_MARGIN;
     const pageWidth = document.documentElement.clientWidth;
     const sides = [[0, content.left], [content.right, pageWidth]];
     const areas = sides
       .map(([left, right]) => ({
         x: pageLeft + left + SIDE_INSET,
-        y: pageTop + TOP_MARGIN,
+        y: pageTop + areaTop,
         width: right - left - 2 * SIDE_INSET,
-        height: innerHeight - TOP_MARGIN - BOTTOM_MARGIN,
+        height: innerHeight - areaTop - BOTTOM_MARGIN,
       }))
       .filter((area) => area.width >= MIN_SIDE_WIDTH && area.height >= MIN_SIDE_HEIGHT);
     return report(areas, null);
@@ -364,15 +351,15 @@
   }
 
   document.addEventListener("click", (event) => {
-    if (!event.isTrusted || event.target.closest("main")) return;
+    if (!event.isTrusted || event.target.closest("main, .site-nav")) return;
     callApi("POST", "/api/click-landed", { x: event.screenX, y: event.screenY }).catch(() => {});
   });
 
   function showClicksPace() {
     const clicksPerHour = Number(form.elements.LAYZ_CLICKS_PER_HOUR.value);
     document.getElementById("clicks-pace").textContent = clicksPerHour > 0
-      ? `≈ 1 click every ${Math.round(3600 / clicksPerHour)} s on average.`
-      : "Clicks off.";
+      ? `≈ 1 clique a cada ${Math.round(3600 / clicksPerHour)} s, em média.`
+      : "Cliques desligados.";
   }
   form.elements.LAYZ_CLICKS_PER_HOUR.addEventListener("input", showClicksPace);
 

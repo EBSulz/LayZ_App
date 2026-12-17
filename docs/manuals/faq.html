@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayZ: perguntas frequentes</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<main>
+
+<h1>LayZ: perguntas frequentes</h1>
+<p class="manual-actions screen-only"><a href="/manuais/perguntas.pdf">Baixar PDF</a></p>
+<p class="subtitle">Quando algo não sai como esperado. O <strong>Log</strong>, no fim do Painel,
+quase sempre diz o porquê.</p>
+
+<h2>O LayZ parou sozinho. Por quê?</h2>
+<p>O Painel mostra o motivo embaixo do estado, depois de <em>Parou:</em>. As mensagens vêm em
+inglês:</p>
+<table>
+  <tr><th>Motivo</th><th>O que aconteceu</th></tr>
+  <tr><td><code>ESC pressed on the Mac</code></td>
+      <td>Alguém apertou ESC, em qualquer app. Fechar um diálogo ou sair da tela cheia com ESC
+          também para o LayZ.</td></tr>
+  <tr><td><code>mouse pushed into a screen corner (fail-safe)</code></td>
+      <td>O mouse chegou a um canto da tela, quase sempre porque você o mexeu com o LayZ
+          rodando. É a parada de emergência.</td></tr>
+  <tr><td><code>reached the auto-stop time 18:12</code></td>
+      <td>Chegou o horário de parada, com os minutos sorteados.</td></tr>
+  <tr><td><code>Stop button in the UI</code></td><td>Alguém apertou <strong>Parar</strong>.</td></tr>
+  <tr><td><code>/stop from Telegram</code></td><td>Veio um <code>/stop</code> do seu bot.</td></tr>
+  <tr><td><code>it crashed; see the log</code></td>
+      <td>Um erro inesperado. O Log mostra o detalhe; aperte <strong>Iniciar</strong> de novo.</td></tr>
+</table>
+
+<h2>O Iniciar não funciona</h2>
+<table>
+  <tr><th>Mensagem</th><th>O que fazer</th></tr>
+  <tr><td><code>Fix the settings first.</code></td>
+      <td>Algum campo está inválido. Corrija os campos marcados em vermelho e salve.</td></tr>
+  <tr><td><code>It is past today's stop time (18:00).</code></td>
+      <td>Já passou do <em>Parar às</em> de hoje. Ponha um horário mais tarde e salve.</td></tr>
+  <tr><td><code>LayZ is still stopping.</code></td>
+      <td>Ele está terminando de parar (com o Telegram, pode levar até meio minuto). Espere e
+          tente de novo.</td></tr>
+  <tr><td>Os botões estão apagados e o Painel diz que o servidor não está rodando.</td>
+      <td>O <code>make ui</code> foi fechado. Rode de novo no terminal e recarregue a página.</td></tr>
+</table>
+
+<h2>O mouse não se mexe</h2>
+<p>Falta a permissão de <strong>Acessibilidade</strong> para o seu terminal: Ajustes do Sistema →
+Privacidade e Segurança → Acessibilidade. Ligue o terminal, feche-o e abra de novo, e rode o
+<code>make ui</code> outra vez. Veja o manual de primeiros passos.</p>
+
+<h2>O ESC não para o LayZ</h2>
+<p>Falta a permissão de <strong>Monitoramento de Entrada</strong> para o seu terminal, no mesmo
+lugar. Enquanto isso, use <strong>Parar</strong> no Painel.</p>
+
+<h2>Preciso usar o mouse. E agora?</h2>
+<p>Aperte <strong>Pausar</strong> e depois <strong>Retomar</strong>. Se você mexer no mouse com
+o LayZ rodando, os dois disputam o ponteiro, e se ele chegar a um canto da tela o LayZ para.</p>
+
+<h2>O Teams me mostrou como Ausente</h2>
+<ul>
+  <li><strong>O LayZ estava pausado?</strong> Pausado, ele não mexe o mouse, e o Teams conta o
+      tempo parado normalmente.</li>
+  <li><strong>O LayZ parou?</strong> Veja o motivo no Painel (primeira pergunta).</li>
+  <li><strong>A tela bloqueou?</strong> Veja a próxima pergunta.</li>
+</ul>
+
+<h2>A tela bloqueou</h2>
+<p>Rodando ou pausado, o LayZ segura a tela acordada. Ela só bloqueia se ele tiver parado, ou se
+você bloquear à mão. Com a tela bloqueada, o <strong>Retomar</strong> é recusado
+(<code>The screen is locked</code>): nenhum app desbloqueia um Mac. Desbloqueie e aperte de novo.</p>
+
+<h2>Salvei as configurações e nada mudou</h2>
+<p>Com o LayZ rodando, as configurações novas valem a partir do próximo início. Aperte
+<strong>Parar</strong> e <strong>Iniciar</strong>.</p>
+
+<h2>O LayZ não clica</h2>
+<p>A seção Controle diz o motivo (<code>Skipped a click: …</code>). Quase sempre é a aba do
+Painel escondida, o zoom diferente de 100% ou a janela estreita demais. O manual de cliques tem
+a lista completa. Lembre: o <code>make run</code> nunca clica.</p>
+
+<h2>Posso fechar a aba ou ir para outra página do site?</h2>
+<p>Pode. O LayZ continua rodando e mexendo o mouse, mas pula os cliques até você voltar ao
+Painel. Para parar tudo, aperte <strong>Parar</strong> ou feche o <code>make ui</code> com
+<strong>Ctrl+C</strong> no terminal.</p>
+
+<h2>O <code>make ui</code> diz <code>address already in use</code></h2>
+<p>Já tem um LayZ aberto em outro terminal, usando a porta 8765. Use esse, em
+<strong>http://localhost:8765</strong>, ou feche-o com <strong>Ctrl+C</strong> antes de abrir
+outro.</p>
+
+<h2>O bot do Telegram não responde</h2>
+<p>O manual do Telegram tem uma tabela só para isso, no fim. O mais comum: o token ou o chat ID
+errado, ou o LayZ parado.</p>
+
+<h2>Meus dados saem do Mac?</h2>
+<p>Não. O Painel só abre neste Mac (<code>localhost</code>), e as configurações ficam no arquivo
+<code>.env</code>, na pasta do LayZ. Só as mensagens do seu bot passam pelo Telegram, e só se
+você o configurar.</p>
+
+<h2>Funciona no Windows?</h2>
+<p>Ainda não. Por enquanto, só no macOS.</p>
+
+</main>
+</body>
+</html>
