@@ -24,14 +24,20 @@ class TelegramBot:
         self._handle_text = handle_text
         self._offset: int | None = None
         self._stopping = threading.Event()
+        # Daemon thread: a long poll in progress must not keep the app alive after it stops.
+        self._thread = threading.Thread(target=self._poll_forever, name="telegram-bot", daemon=True)
 
     def start(self) -> None:
         self._skip_pending_updates()
-        # Daemon thread: a long poll in progress must not keep the app alive after it stops.
-        threading.Thread(target=self._poll_forever, name="telegram-bot", daemon=True).start()
+        self._thread.start()
 
     def stop(self) -> None:
         self._stopping.set()
+
+    def wait_until_stopped(self, timeout: float) -> None:
+        """Waits for the long poll in progress to end, so a new bot can poll without a conflict."""
+        if self._thread.is_alive():
+            self._thread.join(timeout)
 
     def notify(self, text: str) -> None:
         try:

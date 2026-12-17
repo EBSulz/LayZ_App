@@ -4,14 +4,16 @@ Keeps your Mac active, and you "Available" in Teams, by gliding the mouse around
 the screen. You pause, resume and stop it from your phone through a Telegram bot that only
 answers you.
 
-macOS only for now. It moves the mouse but never clicks.
+macOS only for now. It can also click, but only on the empty sides of its own page.
 
 ## Setup
 
 1. **Install:** `make install` (needs [uv](https://docs.astral.sh/uv/)).
 2. **Create the bot:** in Telegram, open **@BotFather**, send `/newbot` and follow the steps.
-   It gives you a token.
-3. **Configure:** `cp .env.example .env` and paste the token into `TELEGRAM_BOT_TOKEN`.
+   It gives you a token. Step-by-step guide with pictures, on a phone or a computer:
+   [English](docs/LayZ-Telegram-setup-EN.pdf), [Português](docs/LayZ-Telegram-setup-PT.pdf).
+3. **Configure:** `cp .env.example .env` and paste the token into `TELEGRAM_BOT_TOKEN`, or
+   paste it in the page from `make ui` (see [Use](#use)).
 4. **Find your chat id:** send any message to your new bot, then run `make chat-id` and copy
    the line it prints into `.env`.
 5. **Allow macOS permissions:** in *System Settings → Privacy & Security*, allow your terminal
@@ -20,7 +22,15 @@ macOS only for now. It moves the mouse but never clicks.
 
 ## Use
 
-Start it with `make run` while the Mac is unlocked. The bot sends you a "LayZ started" message.
+Start it while the Mac is unlocked, in one of two ways:
+
+- **From the page:** `make ui`, then open <http://localhost:8765>. Edit the settings (they are
+  saved to `.env`) and press **Start**. The page also pauses, resumes and stops LayZ, and
+  shows its status and log. Settings saved while LayZ runs apply from the next Start. The page
+  refuses to start after the day's stop time. Ctrl+C in the terminal quits LayZ and the page.
+- **From the terminal:** `make run`, which reads `.env` as it is.
+
+Either way, the bot sends you a "LayZ started" message.
 
 | Telegram command | What it does |
 |---|---|
@@ -31,8 +41,8 @@ Start it with `make run` while the Mac is unlocked. The bot sends you a "LayZ st
 
 LayZ also stops when you press **ESC** on the Mac, push the mouse into a screen corner, or the
 auto-stop time comes (by default a random minute between 18:00 and 18:29, Lisbon time; see
-`.env.example`). It tells you on Telegram whenever it stops. Started after the auto-stop time,
-it stops at once.
+`.env.example`). It tells you on Telegram whenever it stops. Started with `make run` after the
+auto-stop time, it stops at once.
 
 **The screen stays unlocked while LayZ runs, paused or not.** LayZ runs macOS `caffeinate -d`
 until it stops, which holds off the idle screen saver and lock, even one set by your company's
@@ -41,6 +51,20 @@ locked (you lock it yourself, say), `/resume` is refused: no app can unlock a Ma
 
 While paused, Teams still shows you as Away after its own idle time.
 
+### Clicks
+
+Started from the page, LayZ also clicks, by default about 200 times an hour (`LAYZ_CLICKS_PER_HOUR`,
+0 to 600; 0 turns clicks off). The gap between clicks follows a normal distribution around the
+average (for 200 an hour: 18 s, give or take about 5 s), so the pace is never even.
+
+It only clicks the empty sides of the LayZ page, so **leave the page open and in front, at 100%
+zoom**. The page measures its empty sides itself, so they follow the monitor and window size.
+Before each click LayZ checks with macOS that the LayZ window is the front one at that point,
+and after it the page confirms the click landed. When it is not safe (tab hidden, another window
+on top, window too narrow, other zoom) LayZ skips the click and says why on the page; it clicks
+again once the page is back. If a click ever misses the page, LayZ turns clicks off until the
+next Start. `make run` never clicks.
+
 ## Development
 
 | Command | Runs |
@@ -48,9 +72,9 @@ While paused, Teams still shows you as Away after its own idle time.
 | `make test` | Unit tests (no Telegram or mouse needed) |
 | `make lint` / `make format-check` | Ruff |
 | `make format` | Formats the code |
+| `make docs-pdf` | Renders the Telegram setup guides in `docs/telegram-setup/` to PDF (needs Google Chrome) |
 
 ## Roadmap
 
-- Clicks, inside an area you drag and resize on the screen.
 - The bot warns you while paused, a couple of minutes before the screen locks.
 - Windows support.
