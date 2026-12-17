@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from layz.click_pad import ClickPad, Rect
 from layz.config import SETTING_DEFAULTS, find_invalid_settings, with_defaults
 from layz.env_file import read_env_file, write_env_file
+from layz.permissions import PERMISSIONS, ask_for_permission, granted_permissions
 from layz.telegram_api import TelegramClient, TelegramError
 from layz.timezones import timezone_choices
 from layz.ui.log_buffer import LogBuffer
@@ -58,6 +59,10 @@ def create_app(
     log_buffer: LogBuffer,
     allowed_hosts: Collection[str],
     telegram_client: Callable[[str], TelegramClient] = TelegramClient,
+    *,
+    request_exit: Callable[[], None],
+    check_permissions: Callable[[], dict[str, bool]] = granted_permissions,
+    ask_permission: Callable[[str], None] = ask_for_permission,
 ) -> FastAPI:
     pairings: dict[str, Pairing] = {}  # At most one, under "current".
 
@@ -138,7 +143,20 @@ def create_app(
 
     @app.get("/api/status")
     def get_status() -> dict[str, object]:
-        return {**runner.status(), "log": log_buffer.lines()}
+        return {**runner.status(), "log": log_buffer.lines(), "permissions": check_permissions()}
+
+    @app.post("/api/permissions/{permission}")
+    def ask_for_a_permission(permission: str) -> JSONResponse:
+        if permission not in PERMISSIONS:
+            return JSONResponse({"detail": "Unknown permission."}, 404)
+        ask_permission(permission)
+        return JSONResponse({"message": "Turn LayZ on in the System Settings page that opened."})
+
+    @app.post("/api/quit")
+    def quit_layz() -> dict[str, str]:
+        # The server stops after this answer; its shutdown stops LayZ too (see lifespan).
+        request_exit()
+        return {"message": "LayZ is closing."}
 
     @app.put("/api/click-area")
     def report_click_area(report: ClickAreaReport) -> dict[str, str]:

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-site="local">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,6 +24,10 @@
   }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .actions .button { padding: 11px 22px; font-size: 16px; }
+  .download-note { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+  /* Shown on the public website only: layz.site_export sets data-site there. */
+  .public-only { display: none; }
+  [data-site="public"] .public-only { display: block; }
 
   .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; padding-top: 64px; }
   @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
@@ -95,6 +99,8 @@
         <a class="button primary" href="/app">Abrir o Painel</a>
         <a class="button" href="/manuais/primeiros-passos">Como começar</a>
       </div>
+      <p class="download-note public-only">Grátis e de código aberto. Para Macs com chip Apple
+        (M1 ou mais novo). <a href="/manuais/instalar">Como instalar</a>.</p>
     </div>
 
     <figure class="scene" aria-label="Ilustração: um ponteiro de mouse desliza e clica sozinho numa janela.">

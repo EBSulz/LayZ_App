@@ -10,7 +10,8 @@ DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
 MANUALS_DIR = DOCS_DIR / "manuals"
 
 # (section, path, label), in the order of the top bar.
-NAV_LINKS = (
+NavLinks = tuple[tuple[str, str, str], ...]
+NAV_LINKS: NavLinks = (
     ("home", "/", "Início"),
     ("app", "/app", "Painel"),
     ("manuals", "/manuais", "Manuais"),
@@ -25,6 +26,7 @@ class Manual:
 
 # Keyed by the slug in /manuais/<slug>. Only these files are ever served from docs.
 MANUALS = {
+    "instalar": Manual("install.html", "LayZ-Install-PT.pdf"),
     "primeiros-passos": Manual("getting-started.html", "LayZ-Getting-started-PT.pdf"),
     "telegram": Manual("telegram-pt.html", "LayZ-Telegram-setup-PT.pdf"),
     "telegram-en": Manual("telegram-en.html", "LayZ-Telegram-setup-EN.pdf"),
@@ -33,18 +35,18 @@ MANUALS = {
 }
 
 
-def site_page(file_name: str, section: str) -> str:
-    return with_site_nav((PAGES_DIR / file_name).read_text(), section)
+def site_page(file_name: str, section: str, nav_links: NavLinks = NAV_LINKS) -> str:
+    return with_site_nav((PAGES_DIR / file_name).read_text(), section, nav_links)
 
 
-def manual_page(manual: Manual) -> str:
-    return with_site_nav((MANUALS_DIR / manual.page).read_text(), "manuals")
+def manual_page(manual: Manual, nav_links: NavLinks = NAV_LINKS) -> str:
+    return with_site_nav((MANUALS_DIR / manual.page).read_text(), "manuals", nav_links)
 
 
-def with_site_nav(page: str, section: str) -> str:
+def with_site_nav(page: str, section: str, nav_links: NavLinks = NAV_LINKS) -> str:
     """Adds the top bar to a page, so the manuals in docs stay plain documents for print."""
     links = "".join(
-        _nav_link(path, label, is_current=name == section) for name, path, label in NAV_LINKS
+        _nav_link(path, label, is_current=name == section) for name, path, label in nav_links
     )
     nav = f'<nav class="site-nav" aria-label="LayZ"><a class="brand" href="/">LayZ</a>{links}</nav>'
     stylesheet = '<link rel="stylesheet" href="/static/nav.css">'

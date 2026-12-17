@@ -27,7 +27,7 @@ você passa o <strong>token</strong> do bot (a senha dele) para o LayZ, e o LayZ
 
 <div class="box info">
   <strong>Você precisa de:</strong> um número de telefone para a conta do Telegram, o app do
-  Telegram no celular ou no computador, e o LayZ instalado no seu Mac (<code>make install</code>).
+  Telegram no celular ou no computador, e o LayZ instalado no seu Mac (veja o manual de primeiros passos).
   <br>Os passos são iguais no celular e no computador. Onde mudam, o guia mostra os dois.
 </div>
 
@@ -175,8 +175,8 @@ como as respostas do LayZ.</p>
 <h2><span class="step-number">5</span>Conecte o LayZ ao seu Telegram</h2>
 <p>O LayZ acha o seu chat ID sozinho: você só abre o seu bot uma vez, por um link que ele dá.</p>
 <ol>
-  <li>No seu Mac, num terminal dentro da pasta do LayZ, rode <code>make ui</code>, abra
-      <strong>http://localhost:8765</strong> no navegador e vá ao <strong>Painel</strong>.</li>
+  <li>No seu Mac, abra o app <strong>LayZ</strong>. O <strong>Painel</strong> abre no
+      navegador.</li>
   <li>Cole o token em <strong>Token do bot do Telegram</strong>.</li>
   <li>Aperte <strong>Conectar Telegram</strong>. A página salva o token e mostra um QR code e um
       link, que valem por 10 minutos.</li>
@@ -234,9 +234,6 @@ como as respostas do LayZ.</p>
   <tr><td>A página continua esperando depois que você tocou em Iniciar.</td>
       <td>Mande para o bot, como mensagem, o código que a página mostra. Se o código expirou,
           aperte Conectar Telegram de novo.</td></tr>
-  <tr><td>Você usa o LayZ só pelo terminal (<code>make run</code>).</td>
-      <td>Mande uma mensagem para o bot, rode <code>make chat-id</code> e copie o número para o
-          <code>.env</code>.</td></tr>
   <tr><td>Outra pessoa escreve para o seu bot.</td>
       <td>Nada acontece: o bot ignora todas as conversas, menos a sua.</td></tr>
   <tr><td>O token vazou.</td>

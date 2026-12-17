@@ -50,6 +50,16 @@
   #pairing p { margin: 0 0 6px; }
   .row label { grid-template-rows: auto 1fr auto auto; }
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  #permissions { border-color: var(--warn); }
+  #permissions[hidden] { display: none; }
+  #permissions h2 { color: var(--warn); }
+  #permissions ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+  #permissions li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #permissions li[hidden] { display: none; }
+  #permissions p { margin: 0; }
+  .control-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  #closed { text-align: center; padding: 48px 20px; }
+  #closed[hidden] { display: none; }
   pre {
     margin: 0; max-height: 280px; overflow: auto; padding: 12px; border-radius: 8px;
     background: var(--bg); font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap;
@@ -63,16 +73,36 @@
     <span id="state-pill" class="pill" data-state="not started">Não iniciado</span>
   </header>
 
+  <section id="permissions" aria-labelledby="permissions-title" hidden>
+    <h2 id="permissions-title">O LayZ precisa de permissões do macOS</h2>
+    <ul>
+      <li data-permission="accessibility">
+        <span><strong>Acessibilidade</strong>: para mexer o mouse e clicar.</span>
+        <button type="button" class="primary" data-ask="accessibility">Liberar</button>
+      </li>
+      <li data-permission="input_monitoring">
+        <span><strong>Monitoramento de Entrada</strong>: para parar com a tecla ESC.</span>
+        <button type="button" class="primary" data-ask="input_monitoring">Liberar</button>
+      </li>
+    </ul>
+    <p class="hint">Liberar abre os Ajustes do Sistema: ligue o LayZ na lista. Se o LayZ já
+      estiver ligado e o aviso continuar, feche e abra o LayZ de novo. Passo a passo, com
+      imagens, no <a href="/manuais/instalar">manual de instalação</a>.</p>
+  </section>
+
   <section aria-labelledby="control-title">
     <h2 id="control-title">Controle</h2>
     <p id="status-text">Carregando…</p>
     <p id="stop-reason"></p>
     <p id="clicks-status"></p>
-    <div class="buttons">
-      <button id="start" class="primary" disabled>Iniciar</button>
-      <button id="pause" disabled>Pausar</button>
-      <button id="resume" disabled>Retomar</button>
-      <button id="stop" disabled>Parar</button>
+    <div class="control-row">
+      <div class="buttons">
+        <button id="start" class="primary" disabled>Iniciar</button>
+        <button id="pause" disabled>Pausar</button>
+        <button id="resume" disabled>Retomar</button>
+        <button id="stop" disabled>Parar</button>
+      </div>
+      <button id="quit" type="button">Sair do LayZ</button>
     </div>
     <p id="control-message" class="message" role="status"></p>
   </section>
@@ -151,6 +181,10 @@
     <pre id="log">Nenhuma linha no log ainda.</pre>
   </section>
 </main>
+<section id="closed" hidden>
+  <h1>O LayZ foi fechado</h1>
+  <p>Pode fechar esta aba. Para usar de novo, abra o app LayZ.</p>
+</section>
 
 <script>
   const POLL_MS = 2000;
@@ -191,6 +225,7 @@
     document.getElementById("stop-reason").textContent =
       status.reason ? `Parou: ${status.reason}.` : "";
     document.getElementById("clicks-status").textContent = status.clicks || "";
+    renderPermissions(status.permissions);
     for (const [id, button] of Object.entries(buttons)) {
       button.disabled = !enabledButtons[status.state].includes(id);
     }
@@ -200,13 +235,36 @@
     if (atBottom) log.scrollTop = log.scrollHeight;
   }
 
+  function renderPermissions(permissions) {
+    const missing = Object.entries(permissions).filter(([, granted]) => !granted);
+    document.getElementById("permissions").hidden = missing.length === 0;
+    for (const item of document.querySelectorAll("[data-permission]")) {
+      item.hidden = permissions[item.dataset.permission];
+    }
+  }
+
+  for (const button of document.querySelectorAll("[data-ask]")) {
+    button.addEventListener("click", () => callApi("POST", `/api/permissions/${button.dataset.ask}`));
+  }
+
+  let closed = false;
+
+  document.getElementById("quit").addEventListener("click", async () => {
+    if (!confirm("Sair do LayZ? Ele para de mexer o mouse e o Painel fecha.")) return;
+    await callApi("POST", "/api/quit");
+    closed = true;
+    document.querySelector("main").hidden = true;
+    document.getElementById("closed").hidden = false;
+  });
+
   async function refreshStatus() {
+    if (closed) return;
     try {
       const { data } = await callApi("GET", "/api/status");
       renderStatus(data);
     } catch {
       document.getElementById("status-text").textContent =
-        "O servidor do LayZ não está rodando. Inicie com `make ui` no terminal.";
+        "O LayZ está fechado. Abra o app LayZ de novo para usar o Painel.";
       Object.values(buttons).forEach((button) => (button.disabled = true));
     }
   }
