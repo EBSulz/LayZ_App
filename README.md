@@ -52,8 +52,7 @@ auto-stop time comes (by default a random minute between 18:00 and 18:29, Lisbon
 auto-stop time, it stops at once.
 
 **The screen stays unlocked while LayZ runs, paused or not.** LayZ runs macOS `caffeinate -d`
-until it stops, which holds off the idle screen saver and lock, even one set by your company's
-device management. Once LayZ stops, the normal idle lock applies again. If the screen does get
+until it stops, which holds off the idle screen saver and lock. Once LayZ stops, the normal idle lock applies again. If the screen does get
 locked (you lock it yourself, say), `/resume` is refused: no app can unlock a Mac.
 
 While paused, Teams still shows you as Away after its own idle time.
