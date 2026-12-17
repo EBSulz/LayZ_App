@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayZ: instalar no Mac</title>
+<link rel="stylesheet" href="guide.css">
+<style>
+  /* Simplified sketches of macOS screens. Fixed light colors, like the real light mode. */
+  .sketch { color: #1c1917; font-size: 9pt; line-height: 1.4; margin: 0 auto; }
+  .window {
+    background: #f5f5f4; border: 1px solid #a8a29e; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.35);
+  }
+  .window-bar {
+    display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #e7e5e4;
+    border-bottom: 1px solid #d6d3d1; font-weight: 600;
+  }
+  .window-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d6d3d1; }
+  .window-bar b { margin-left: 8px; }
+  .mac-button {
+    display: inline-block; padding: 4px 12px; border-radius: 6px; background: #fff;
+    border: 1px solid #d6d3d1; font-weight: 600; white-space: nowrap;
+  }
+  .mac-button.default { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .pick { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .avoid { text-decoration: line-through; opacity: 0.55; }
+
+  /* The disk image window: drag LayZ onto Applications. */
+  .dmg { width: 380px; }
+  .dmg-body { display: flex; align-items: center; justify-content: space-around; padding: 22px 16px; background: #fff; }
+  .file { display: grid; justify-items: center; gap: 6px; font-weight: 600; }
+  .file img, .folder { width: 64px; height: 64px; }
+  .folder {
+    position: relative; border-radius: 8px; background: linear-gradient(#60a5fa, #3b82f6);
+    margin-top: 6px; height: 52px;
+  }
+  .folder::before {
+    content: ""; position: absolute; top: -8px; left: 0; width: 28px; height: 12px;
+    border-radius: 4px 4px 0 0; background: #60a5fa;
+  }
+  .drag { font-size: 28px; color: #f59e0b; font-weight: 700; }
+
+  /* A macOS alert. */
+  .alert {
+    width: 290px; padding: 18px 18px 14px; background: #fafaf9; border: 1px solid #d6d3d1;
+    border-radius: 14px; text-align: center; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.4);
+  }
+  .alert img { width: 52px; height: 52px; }
+  .alert strong { display: block; margin: 6px 0 4px; font-size: 10pt; }
+  .alert p { margin: 0 0 12px; color: #44403c; }
+  .alert .mac-button { display: block; margin-top: 6px; }
+
+  /* System Settings. */
+  .settings { width: 560px; display: grid; grid-template-columns: 170px 1fr; }
+  .settings .window-bar { grid-column: 1 / -1; }
+  .side { background: #e7e5e4; padding: 8px 6px; border-right: 1px solid #d6d3d1; }
+  .side div { padding: 3px 8px; border-radius: 6px; color: #44403c; }
+  .side .current { background: #2563eb; color: #fff; font-weight: 600; }
+  .pane { background: #f5f5f4; padding: 12px 14px 16px; }
+  .pane-title { font-weight: 700; font-size: 11pt; margin-bottom: 10px; }
+  .group-title { font-weight: 700; margin: 10px 0 4px; }
+  .group { background: #fff; border: 1px solid #e7e5e4; border-radius: 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; }
+  .row + .row { border-top: 1px solid #e7e5e4; }
+  .row .app { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .row .app img, .row .app .other { width: 20px; height: 20px; border-radius: 5px; }
+  .row .app .other { background: #a8a29e; }
+  .muted { color: #78716c; font-weight: 400; }
+  .switch { width: 30px; height: 18px; border-radius: 9px; background: #d6d3d1; position: relative; flex: none; }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+    border-radius: 50%; background: #fff;
+  }
+  .switch.on { background: #22c55e; }
+  .switch.on::after { left: 14px; }
+  .note { text-align: center; color: var(--muted); font-size: 9pt; }
+  /* Shadows print as gray boxes in PDF viewers. */
+  @media print { .window, .alert { box-shadow: none; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>LayZ: instalar no Mac</h1>
+<p class="manual-actions screen-only"><a href="/manuais/instalar.pdf">Baixar PDF</a></p>
+<p class="subtitle">Baixar, abrir pela primeira vez e dar as permissões. Cerca de 5 minutos, uma
+vez só.</p>
+
+<p>O LayZ é um app de Mac comum: você baixa, arrasta para Aplicativos e abre. Duas coisas pedem
+um pouco de atenção na primeira vez, e este manual mostra cada clique:</p>
+<ul>
+  <li><strong>O aviso de app não verificado.</strong> O LayZ é gratuito e não tem a assinatura
+      paga da Apple, então o macOS pede que você confirme que quer abri-lo.</li>
+  <li><strong>As permissões.</strong> O macOS só deixa um app mexer no mouse e ouvir o teclado
+      se você permitir.</li>
+</ul>
+
+<div class="box info">
+  <strong>Você precisa de:</strong> um Mac com chip Apple (M1 ou mais novo), a senha do Mac e um
+  navegador. Não precisa instalar mais nada: o LayZ já vem com tudo dentro.
+</div>
+<div class="box warn">
+  <strong>Computador da empresa?</strong> Use o LayZ dentro das regras da sua empresa. Em alguns
+  computadores gerenciados pela TI, o botão <em>Abrir Mesmo Assim</em> ou os botões das
+  permissões ficam bloqueados. Nesse caso, fale com a sua TI.
+</div>
+
+<h2><span class="step-number">1</span>Baixe</h2>
+<p>No site do LayZ, clique em <strong>Baixar para Mac</strong>. O navegador baixa o arquivo
+<code>LayZ.dmg</code>, normalmente para a pasta <strong>Downloads</strong>.</p>
+
+<h2><span class="step-number">2</span>Arraste para Aplicativos</h2>
+<ol>
+  <li>Abra o <code>LayZ.dmg</code> com dois cliques. Abre uma janela com o LayZ e um atalho para
+      a pasta Aplicativos.</li>
+  <li>Arraste o <strong>LayZ</strong> para cima de <strong>Applications</strong>
+      (Aplicativos).</li>
+  <li>No Finder, ejete o disco <strong>LayZ</strong>, na barra lateral. O
+      <code>LayZ.dmg</code> pode ir para o lixo.</li>
+</ol>
+<figure>
+  <div class="sketch window dmg">
+    <div class="window-bar"><i></i><i></i><i></i><b>LayZ</b></div>
+    <div class="dmg-body">
+      <div class="file"><img src="images/layz-icon.png" alt="">LayZ</div>
+      <div class="drag">→</div>
+      <div class="file"><div class="folder"></div>Applications</div>
+    </div>
+  </div>
+  <figcaption>Arraste o LayZ para a pasta Applications (Aplicativos).</figcaption>
+</figure>
+
+<h2><span class="step-number">3</span>Abra pela primeira vez</h2>
+<p>Abra a pasta <strong>Aplicativos</strong> e dê dois cliques no <strong>LayZ</strong>. Na
+primeira vez, o macOS não abre o app e mostra um aviso de que não conseguiu verificá-lo.</p>
+<figure>
+  <div class="sketch alert">
+    <img src="images/layz-icon.png" alt="">
+    <strong>“LayZ” Não Aberto</strong>
+    <p>A Apple não pôde verificar se “LayZ” está livre de software malicioso…</p>
+    <span class="mac-button default pick">Concluído</span>
+    <span class="mac-button avoid">Mover para o Lixo</span>
+  </div>
+  <figcaption>Clique em <strong>Concluído</strong>. Não clique em Mover para o Lixo.</figcaption>
+</figure>
+<div class="box warn">
+  <strong>Clicou em Mover para o Lixo?</strong> Sem problema: baixe o <code>LayZ.dmg</code> de
+  novo e volte ao passo 2.
+</div>
+
+<h2><span class="step-number">4</span>Libere o LayZ nos Ajustes do Sistema</h2>
+<ol>
+  <li>Abra o menu Apple () → <strong>Ajustes do Sistema</strong>.</li>
+  <li>Na barra lateral, clique em <strong>Privacidade e Segurança</strong>.</li>
+  <li>Role a página até a seção <strong>Segurança</strong>. Lá está a mensagem de que o LayZ foi
+      bloqueado. Clique em <strong>Abrir Mesmo Assim</strong>.</li>
+  <li>O aviso aparece de novo, agora com o botão <strong>Abrir</strong>: clique nele e confirme
+      com a senha do Mac ou o Touch ID.</li>
+</ol>
+<figure>
+  <div class="sketch window settings">
+    <div class="window-bar"><i></i><i></i><i></i></div>
+    <div class="side">
+      <div>Geral</div><div>Aparência</div><div>Acessibilidade</div>
+      <div class="current">Privacidade e Segurança</div><div>Bateria</div>
+    </div>
+    <div class="pane">
+      <div class="pane-title">Privacidade e Segurança</div>
+      <div class="group-title">Segurança</div>
+      <div class="group">
+        <div class="row"><span>Permitir apps de: <span class="muted">App Store e desenvolvedores
+          identificados</span></span></div>
+        <div class="row"><span>“LayZ” foi bloqueado para proteger o Mac.</span>
+          <span class="mac-button pick">Abrir Mesmo Assim</span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Em Privacidade e Segurança, role até Segurança e clique em Abrir Mesmo Assim.</figcaption>
+</figure>
+<p>Pronto: o LayZ abre e mostra o <strong>Painel</strong> no navegador. Daí em diante, ele
+abre direto, sem aviso. O botão <em>Abrir Mesmo Assim</em> só aparece por um tempo depois que
+você tenta abrir o app; se ele sumir, abra o LayZ de novo e volte aqui.</p>
+<p class="note">Ilustrações simplificadas: no seu Mac, os textos e o visual mudam um pouco com a
+versão do macOS.</p>
+
+<h2><span class="step-number">5</span>Dê as duas permissões</h2>
+<p>Na primeira vez, o Painel mostra um aviso no topo, com um botão <strong>Liberar</strong> para
+cada permissão que falta.</p>
+<figure>
+  <img class="screenshot" src="images/layz-permissions.png" alt="O aviso do Painel: o LayZ precisa de permissões do macOS, com os botões Liberar para Acessibilidade e Monitoramento de Entrada.">
+  <figcaption>O aviso de permissões, no topo do Painel.</figcaption>
+</figure>
+<table>
+  <tr><th>Permissão</th><th>Para quê</th><th>Sem ela</th></tr>
+  <tr><td>Acessibilidade</td><td>Mover o mouse e clicar.</td><td>O LayZ roda, mas o mouse fica
+      parado.</td></tr>
+  <tr><td>Monitoramento de Entrada</td><td>Ouvir a tecla ESC, para você parar o LayZ.</td>
+      <td>O ESC não para o LayZ. Os botões do Painel continuam funcionando.</td></tr>
+</table>
+
+<h3>Acessibilidade</h3>
+<ol>
+  <li>No aviso do Painel, clique em <strong>Liberar</strong>, ao lado de Acessibilidade.</li>
+  <li>O macOS pode mostrar um aviso de que o LayZ quer controlar o computador. Clique em
+      <strong>Abrir Ajustes do Sistema</strong>. Os Ajustes também podem abrir direto.</li>
+  <li>Em <strong>Privacidade e Segurança → Acessibilidade</strong>, ligue a chave do
+      <strong>LayZ</strong> e confirme com a senha ou o Touch ID.</li>
+</ol>
+<div class="figures">
+  <figure>
+    <div class="sketch alert">
+      <img src="images/layz-icon.png" alt="">
+      <strong>“LayZ” gostaria de controlar este computador usando os recursos de
+        acessibilidade.</strong>
+      <p>Conceda acesso a este app em Ajustes do Sistema.</p>
+      <span class="mac-button default pick">Abrir Ajustes do Sistema</span>
+      <span class="mac-button">Negar</span>
+    </div>
+    <figcaption>Clique em Abrir Ajustes do Sistema.</figcaption>
+  </figure>
+  <figure>
+    <div class="sketch window" style="width: 300px">
+      <div class="window-bar"><i></i><i></i><i></i><b>‹ Acessibilidade</b></div>
+      <div class="pane">
+        <div class="pane-title">Acessibilidade</div>
+        <div class="group">
+          <div class="row"><span class="app"><span class="other"></span>Outro app</span><span class="switch"></span></div>
+          <div class="row"><span class="app"><img src="images/layz-icon.png" alt="">LayZ</span><span class="switch on pick"></span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Ligue a chave do LayZ.</figcaption>
+  </figure>
+</div>
+
+<h3>Monitoramento de Entrada</h3>
+<ol>
+  <li>No aviso do Painel, clique em <strong>Liberar</strong>, ao lado de Monitoramento de
+      Entrada.</li>
+  <li>Se o macOS mostrar um aviso de que o LayZ quer receber as teclas digitadas, clique em
+      <strong>Abrir Ajustes do Sistema</strong>.</li>
+  <li>Em <strong>Privacidade e Segurança → Monitoramento de Entrada</strong>, ligue a chave do
+      <strong>LayZ</strong> e confirme.</li>
+</ol>
+<p>O LayZ só olha se a tecla é o ESC, para parar. Ele não guarda nem envia nada do que você
+digita, e o código é aberto para quem quiser conferir.</p>
+
+<h3>Feche e abra o LayZ</h3>
+<p>No Painel, clique em <strong>Sair do LayZ</strong> e abra o app de novo. O Monitoramento de
+Entrada só vale a partir da próxima abertura. Se as duas permissões estiverem certas, o aviso
+some do Painel.</p>
+
+<h2><span class="step-number">6</span>Pronto</h2>
+<p>Agora é só usar: o manual de <strong>primeiros passos</strong> mostra como ajustar o horário,
+iniciar, pausar e parar. Para abrir o Painel no dia a dia, abra o LayZ em Aplicativos, ou
+clique no ícone dele no Dock.</p>
+
+<h2>Atualizar para uma versão nova</h2>
+<ol>
+  <li>No Painel, clique em <strong>Sair do LayZ</strong>.</li>
+  <li>Baixe o <code>LayZ.dmg</code> novo e arraste o LayZ para Aplicativos. Escolha
+      <strong>Substituir</strong>.</li>
+  <li>Abra o LayZ. O macOS trata cada versão como um app novo, então repita os passos 3 e 4.</li>
+  <li>Se o aviso de permissões aparecer de novo no Painel: em Acessibilidade e em Monitoramento
+      de Entrada, selecione o LayZ antigo, remova-o com o botão <strong>–</strong> e clique em
+      <strong>Liberar</strong> no Painel outra vez.</li>
+</ol>
+<p>As suas configurações continuam: elas ficam fora do app.</p>
+
+<h2>Desinstalar</h2>
+<ol>
+  <li>No Painel, clique em <strong>Sair do LayZ</strong>.</li>
+  <li>Arraste o LayZ, em Aplicativos, para o lixo.</li>
+  <li>Em Ajustes do Sistema → Privacidade e Segurança, remova o LayZ de
+      <strong>Acessibilidade</strong> e de <strong>Monitoramento de Entrada</strong> com o
+      botão <strong>–</strong>.</li>
+  <li>Para apagar também as configurações e o log, apague as pastas
+      <code>~/Library/Application Support/LayZ</code> e <code>~/Library/Logs/LayZ</code>.</li>
+</ol>
+
+<h2>Se algo der errado</h2>
+<table>
+  <tr><th>O que acontece</th><th>O que fazer</th></tr>
+  <tr><td>Não aparece o botão <em>Abrir Mesmo Assim</em>.</td>
+      <td>Ele só aparece por um tempo depois de uma tentativa de abrir. Abra o LayZ de novo,
+          clique em Concluído e volte a Privacidade e Segurança.</td></tr>
+  <tr><td>As chaves das permissões estão apagadas ou não ligam.</td>
+      <td>O Mac é gerenciado pela empresa, e a TI bloqueou essa mudança. Fale com a TI.</td></tr>
+  <tr><td>O LayZ não aparece na lista de uma permissão.</td>
+      <td>Clique em <strong>Liberar</strong> no Painel: isso põe o LayZ na lista. Ou use o botão
+          <strong>+</strong> da lista e escolha o LayZ em Aplicativos.</td></tr>
+  <tr><td>A chave do LayZ está ligada, mas o aviso continua no Painel.</td>
+      <td>Feche e abra o LayZ. Se continuar, remova o LayZ da lista com <strong>–</strong> e
+          clique em Liberar de novo.</td></tr>
+  <tr><td>O Painel não abriu.</td>
+      <td>Clique no ícone do LayZ no Dock. Se não houver ícone, abra o LayZ em Aplicativos.</td></tr>
+</table>
+
+</main>
+</body>
+</html>

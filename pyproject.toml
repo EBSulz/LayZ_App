@@ -1,7 +1,8 @@
 [project]
 name = "layz"
 version = "0.1.0"
-description = "Keeps your Mac active by moving the mouse, controlled from your phone through a Telegram bot."
+description = "Keeps your Mac active while you work away from the keyboard, so you do not show as away."
+license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.168.1",
@@ -16,6 +17,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
+    "pyinstaller>=6.22.3",
     "pytest>=8.3",
     "ruff>=0.8",
 ]

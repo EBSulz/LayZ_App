@@ -188,12 +188,37 @@ def telegram() -> FakeTelegram:
     return FakeTelegram()
 
 
+class FakeMac:
+    """Stands in for the macOS side: permissions, and the server's own exit."""
+
+    def __init__(self) -> None:
+        self.permissions = {"accessibility": True, "input_monitoring": True}
+        self.asked: list[str] = []
+        self.exit_requested = False
+
+    def request_exit(self) -> None:
+        self.exit_requested = True
+
+
 @pytest.fixture
-def client(env_path: Path, click_pad: ClickPad, telegram: FakeTelegram) -> TestClient:
+def mac() -> FakeMac:
+    return FakeMac()
+
+
+@pytest.fixture
+def client(env_path: Path, click_pad: ClickPad, telegram: FakeTelegram, mac: FakeMac) -> TestClient:
     log_buffer = LogBuffer(10)
     runner = make_runner(env_path, click_pad=click_pad)
     app = create_app(
-        runner, click_pad, env_path, log_buffer, allowed_hosts={HOST}, telegram_client=telegram
+        runner,
+        click_pad,
+        env_path,
+        log_buffer,
+        allowed_hosts={HOST},
+        telegram_client=telegram,
+        request_exit=mac.request_exit,
+        check_permissions=lambda: dict(mac.permissions),
+        ask_permission=mac.asked.append,
     )
     with TestClient(app, base_url=f"http://{HOST}") as test_client:
         yield test_client
@@ -303,6 +328,36 @@ def test_buttons_drive_layz_and_status_follows(client: TestClient) -> None:
     assert client.post("/api/pause", headers=PAGE_ORIGIN).status_code == 200
     assert client.get("/api/status").json()["state"] == "paused"
     assert client.post("/api/stop", headers=PAGE_ORIGIN).status_code == 200
+
+
+def test_status_reports_missing_permissions(client: TestClient, mac: FakeMac) -> None:
+    mac.permissions["input_monitoring"] = False
+
+    permissions = client.get("/api/status").json()["permissions"]
+
+    assert permissions == {"accessibility": True, "input_monitoring": False}
+
+
+def test_the_page_can_ask_for_each_known_permission(client: TestClient, mac: FakeMac) -> None:
+    for permission in ("accessibility", "input_monitoring"):
+        assert client.post(f"/api/permissions/{permission}", headers=PAGE_ORIGIN).status_code == 200
+
+    assert client.post("/api/permissions/camera", headers=PAGE_ORIGIN).status_code == 404
+    assert mac.asked == ["accessibility", "input_monitoring"]
+
+
+def test_quit_asks_the_server_to_exit(client: TestClient, mac: FakeMac) -> None:
+    response = client.post("/api/quit", headers=PAGE_ORIGIN)
+
+    assert response.json() == {"message": "LayZ is closing."}
+    assert mac.exit_requested
+
+
+def test_quit_from_another_site_is_refused(client: TestClient, mac: FakeMac) -> None:
+    response = client.post("/api/quit", headers={"Origin": "http://evil.example"})
+
+    assert response.status_code == 403
+    assert not mac.exit_requested
 
 
 def test_commands_without_a_session_are_conflicts(client: TestClient) -> None:
