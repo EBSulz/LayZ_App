@@ -1,9 +1,12 @@
 import os
 import subprocess
+import sys
 
 import pytest
 
-from layz.keep_awake import KeepDisplayAwake
+pytestmark = pytest.mark.skipif(sys.platform != "darwin", reason="caffeinate is macOS only")
+
+from layz.mac.keep_awake import KeepDisplayAwake  # noqa: E402
 
 
 def caffeinate_watching_us() -> bool:

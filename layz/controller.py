@@ -49,7 +49,7 @@ class Controller:
             if self._state is not State.PAUSED:
                 return f"Already {self._state.value}."
             if self._is_screen_locked():
-                return "The screen is locked, so I can't resume. Unlock the Mac first."
+                return "The screen is locked, so I can't resume. Unlock the computer first."
             self._set_state(State.RUNNING)
             return f"Resumed at {self._since:%H:%M}."
 

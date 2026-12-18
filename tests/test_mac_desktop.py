@@ -1,9 +1,11 @@
 import threading
 from unittest import mock
 
-from AppKit import NSTerminateNow
+import pytest
 
-from layz import desktop
+AppKit = pytest.importorskip("AppKit", reason="the Dock is macOS only")
+
+from layz.mac import desktop  # noqa: E402
 
 
 class FakeServer:
@@ -17,7 +19,7 @@ def test_quitting_from_the_dock_stops_the_server_first() -> None:
     server_thread.start()
     delegate = desktop.DockDelegate.alloc().initWithServer_thread_(server, server_thread)
 
-    assert delegate.applicationShouldTerminate_(None) == NSTerminateNow
+    assert delegate.applicationShouldTerminate_(None) == AppKit.NSTerminateNow
     assert server.should_exit
     assert not server_thread.is_alive()
 
@@ -35,9 +37,9 @@ def test_a_second_launch_only_opens_the_panel_of_the_running_layz() -> None:
     with (
         mock.patch.object(desktop, "is_layz_running", return_value=True),
         mock.patch.object(desktop.webbrowser, "open") as open_page,
-        mock.patch.object(desktop, "build_server") as build_server,
+        mock.patch.object(desktop, "start_app") as start_app,
     ):
         desktop.main()
 
     open_page.assert_called_once_with(desktop.PANEL_URL)
-    build_server.assert_not_called()
+    start_app.assert_not_called()

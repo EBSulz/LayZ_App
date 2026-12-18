@@ -377,18 +377,25 @@
   const BOTTOM_MARGIN = 120;   // Keeps clicks off the Dock, which may sit under the window.
   const MIN_SIDE_WIDTH = 40;
   const MIN_SIDE_HEIGHT = 100;
-  const ZOOM_TOLERANCE = 16;
+  // Windows adds an invisible resize border of about 8 pixels on each side of the window.
+  const ZOOM_TOLERANCE = 24;
 
+  // LayZ converts these page pixels to screen units with devicePixelRatio, which on Windows
+  // is the display scale (125%, 150%…) at 100% zoom.
   function clickAreaReport() {
     const browserWindow = { x: screenX, y: screenY, width: outerWidth, height: outerHeight };
-    const report = (areas, problem) => ({ window: browserWindow, areas, problem });
+    const report = (areas, problem) => ({
+      window: browserWindow, areas, problem, pixel_ratio: devicePixelRatio,
+    });
     if (document.visibilityState !== "visible") return report([], "the LayZ tab is hidden");
-    // At 100% zoom, CSS pixels are screen points, and on macOS the page is as wide as the window.
+    // At 100% zoom the page is as wide as the window, less the Windows borders.
     if (Math.abs(outerWidth - innerWidth) > ZOOM_TOLERANCE) {
       return report([], "the browser zoom is not 100%");
     }
-    const pageLeft = screenX;
-    const pageTop = screenY + outerHeight - innerHeight;
+    // The window's bounds include those borders, which the page starts inside of.
+    const border = (outerWidth - innerWidth) / 2;
+    const pageLeft = screenX + border;
+    const pageTop = screenY + outerHeight - innerHeight - border;
     const content = document.querySelector("main").getBoundingClientRect();
     const areaTop = document.querySelector(".site-nav").getBoundingClientRect().bottom + TOP_MARGIN;
     const pageWidth = document.documentElement.clientWidth;
@@ -410,7 +417,8 @@
 
   document.addEventListener("click", (event) => {
     if (!event.isTrusted || event.target.closest("main, .site-nav")) return;
-    callApi("POST", "/api/click-landed", { x: event.screenX, y: event.screenY }).catch(() => {});
+    const click = { x: event.screenX, y: event.screenY, pixel_ratio: devicePixelRatio };
+    callApi("POST", "/api/click-landed", click).catch(() => {});
   });
 
   function showClicksPace() {

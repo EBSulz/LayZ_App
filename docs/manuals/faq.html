@@ -19,7 +19,7 @@ quase sempre diz o porquê.</p>
 inglês:</p>
 <table>
   <tr><th>Motivo</th><th>O que aconteceu</th></tr>
-  <tr><td><code>ESC pressed on the Mac</code></td>
+  <tr><td><code>ESC pressed</code></td>
       <td>Alguém apertou ESC, em qualquer app. Fechar um diálogo ou sair da tela cheia com ESC
           também para o LayZ.</td></tr>
   <tr><td><code>mouse pushed into a screen corner (fail-safe)</code></td>
@@ -47,13 +47,13 @@ inglês:</p>
       <td>O LayZ foi fechado. Abra o app LayZ de novo.</td></tr>
 </table>
 
-<h2>O mouse não se mexe</h2>
+<h2>O mouse não se mexe (Mac)</h2>
 <p>Falta a permissão de <strong>Acessibilidade</strong> para o LayZ. O Painel mostra um aviso
 com o botão <strong>Liberar</strong>, que abre Ajustes do Sistema → Privacidade e Segurança →
 Acessibilidade: ligue o LayZ. Se ele já estiver ligado e mesmo assim o mouse não se mexer,
 veja a próxima pergunta.</p>
 
-<h2>Instalei uma versão nova e o LayZ perdeu as permissões</h2>
+<h2>Instalei uma versão nova e o LayZ perdeu as permissões (Mac)</h2>
 <p>Acontece: o macOS reconhece cada versão nova como um app diferente. Em Ajustes do Sistema →
 Privacidade e Segurança, em <strong>Acessibilidade</strong> e em <strong>Monitoramento de
 Entrada</strong>, selecione o LayZ, remova-o com o botão <strong>–</strong> e depois aperte
@@ -65,7 +65,13 @@ mostra cada passo.</p>
 assinatura paga da Apple. Libere em Ajustes do Sistema → Privacidade e Segurança →
 <strong>Abrir Mesmo Assim</strong>. O manual de instalação mostra cada passo.</p>
 
-<h2>O ESC não para o LayZ</h2>
+<h2>O Windows não deixa abrir o LayZ</h2>
+<p>É a tela azul <em>O Windows protegeu o computador</em>, normal na primeira vez: o LayZ é
+gratuito e não tem a assinatura digital paga. Clique em <strong>Mais informações</strong> →
+<strong>Executar assim mesmo</strong>. Se o antivírus apagou o <code>LayZ.exe</code>, veja o
+fim do manual <strong>Instalar no Windows</strong>.</p>
+
+<h2>O ESC não para o LayZ (Mac)</h2>
 <p>Falta a permissão de <strong>Monitoramento de Entrada</strong> para o LayZ, no mesmo
 lugar. Depois de ligar, feche e abra o LayZ: essa permissão só vale a partir da próxima
 abertura. Enquanto isso, use <strong>Parar</strong> no Painel.</p>
@@ -85,7 +91,7 @@ o LayZ rodando, os dois disputam o ponteiro, e se ele chegar a um canto da tela 
 <h2>A tela bloqueou</h2>
 <p>Rodando ou pausado, o LayZ segura a tela acordada. Ela só bloqueia se ele tiver parado, ou se
 você bloquear à mão. Com a tela bloqueada, o <strong>Retomar</strong> é recusado
-(<code>The screen is locked</code>): nenhum app desbloqueia um Mac. Desbloqueie e aperte de novo.</p>
+(<code>The screen is locked</code>): nenhum app desbloqueia um computador. Desbloqueie e aperte de novo.</p>
 
 <h2>Salvei as configurações e nada mudou</h2>
 <p>Com o LayZ rodando, as configurações novas valem a partir do próximo início. Aperte
@@ -98,28 +104,34 @@ a lista completa.</p>
 
 <h2>Posso fechar a aba ou ir para outra página do site?</h2>
 <p>Pode. O LayZ continua rodando e mexendo o mouse, mas pula os cliques até você voltar ao
-Painel. Para fechar tudo, aperte <strong>Sair do LayZ</strong> no Painel, ou clique com o
-botão direito no LayZ, no Dock, e escolha <strong>Sair</strong>.</p>
+Painel. Para fechar tudo, aperte <strong>Sair do LayZ</strong> no Painel. No Mac, também dá
+para clicar com o botão direito no LayZ, no Dock, e escolher <strong>Sair</strong>.</p>
 
 <h2>Fechei a aba do Painel. Como abro de novo?</h2>
-<p>Clique no ícone do LayZ no Dock, ou abra o app LayZ de novo. Os dois abrem o Painel.</p>
+<p>Abra o LayZ de novo: se ele já estiver aberto, só o Painel abre. No Mac, também dá para
+clicar no ícone do LayZ no Dock.</p>
 
 <h2>O Painel não abre</h2>
-<p>O LayZ usa a porta 8765 do seu Mac. Se outro programa estiver usando essa porta, o LayZ não
-consegue abrir o Painel. O motivo fica no arquivo de log, em
-<code>~/Library/Logs/LayZ/layz.log</code>.</p>
+<p>O LayZ usa a porta 8765 do seu computador. Se outro programa estiver usando essa porta, o
+LayZ não consegue abrir o Painel. O motivo fica no arquivo de log:</p>
+<ul>
+  <li><strong>Mac:</strong> <code>~/Library/Logs/LayZ/layz.log</code>;</li>
+  <li><strong>Windows:</strong> <code>%LOCALAPPDATA%\LayZ\Logs\layz.log</code>.</li>
+</ul>
 
 <h2>O bot do Telegram não responde</h2>
 <p>O manual do Telegram tem uma tabela só para isso, no fim. O mais comum: o token ou o chat ID
 errado, ou o LayZ parado.</p>
 
-<h2>Meus dados saem do Mac?</h2>
-<p>Não. O Painel só abre neste Mac (<code>localhost</code>), e as configurações ficam num
-arquivo do seu Mac, em <code>~/Library/Application Support/LayZ</code>. Só as mensagens do seu bot passam pelo Telegram, e só se
-você o configurar.</p>
+<h2>Meus dados saem do computador?</h2>
+<p>Não. O Painel só abre neste computador (<code>localhost</code>), e as configurações ficam
+num arquivo dele: no Mac, em <code>~/Library/Application Support/LayZ</code>; no Windows, em
+<code>%APPDATA%\LayZ</code>. Só as mensagens do seu bot passam pelo Telegram, e só se você o
+configurar.</p>
 
 <h2>Funciona no Windows?</h2>
-<p>Ainda não. Por enquanto, só no macOS.</p>
+<p>Sim, no Windows 10 e 11 de 64 bits. No Windows não há permissões para dar. O manual
+<strong>Instalar no Windows</strong> mostra como baixar e abrir.</p>
 
 </main>
 </body>

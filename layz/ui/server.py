@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from layz.click_pad import ClickPad, Rect
 from layz.config import SETTING_DEFAULTS, find_invalid_settings, with_defaults
 from layz.env_file import read_env_file, write_env_file
-from layz.permissions import PERMISSIONS, ask_for_permission, granted_permissions
+from layz.system import PERMISSIONS, ask_for_permission, granted_permissions, page_scale
 from layz.telegram_api import TelegramClient, TelegramError
 from layz.timezones import timezone_choices
 from layz.ui.log_buffer import LogBuffer
@@ -32,24 +32,28 @@ SAFE_METHODS = {"GET", "HEAD"}
 
 
 class ScreenRect(BaseModel):
+    """A rectangle on the screen, as the page measures it."""
+
     x: float
     y: float
     width: float
     height: float
 
-    def to_rect(self) -> Rect:
-        return Rect(self.x, self.y, self.width, self.height)
+    def to_rect(self, scale: float) -> Rect:
+        return Rect(self.x * scale, self.y * scale, self.width * scale, self.height * scale)
 
 
 class ClickAreaReport(BaseModel):
     window: ScreenRect
     areas: list[ScreenRect]
     problem: str | None = None
+    pixel_ratio: float = 1.0  # The page's devicePixelRatio.
 
 
 class ClickLanded(BaseModel):
     x: float
     y: float
+    pixel_ratio: float = 1.0
 
 
 def create_app(
@@ -63,6 +67,7 @@ def create_app(
     request_exit: Callable[[], None],
     check_permissions: Callable[[], dict[str, bool]] = granted_permissions,
     ask_permission: Callable[[str], None] = ask_for_permission,
+    screen_scale: Callable[[float], float] = page_scale,
 ) -> FastAPI:
     pairings: dict[str, Pairing] = {}  # At most one, under "current".
 
@@ -160,14 +165,18 @@ def create_app(
 
     @app.put("/api/click-area")
     def report_click_area(report: ClickAreaReport) -> dict[str, str]:
+        scale = screen_scale(report.pixel_ratio)
         click_pad.update(
-            report.window.to_rect(), tuple(area.to_rect() for area in report.areas), report.problem
+            report.window.to_rect(scale),
+            tuple(area.to_rect(scale) for area in report.areas),
+            report.problem,
         )
         return {"message": "Noted."}
 
     @app.post("/api/click-landed")
     def click_landed(click: ClickLanded) -> dict[str, str]:
-        click_pad.confirm_click(click.x, click.y)
+        scale = screen_scale(click.pixel_ratio)
+        click_pad.confirm_click(click.x * scale, click.y * scale)
         return {"message": "Noted."}
 
     @app.post("/api/pairing")

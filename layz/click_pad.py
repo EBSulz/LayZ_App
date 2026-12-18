@@ -16,7 +16,7 @@ class ClickSkipped(Exception):
 
 @dataclass(frozen=True)
 class Rect:
-    """A rectangle on the screen, in macOS points, from its top-left corner."""
+    """A rectangle on the screen from its top-left corner: points on macOS, pixels on Windows."""
 
     x: float
     y: float

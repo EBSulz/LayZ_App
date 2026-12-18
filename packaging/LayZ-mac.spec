@@ -15,7 +15,7 @@ datas = [
 ]
 
 analysis = Analysis(
-    [str(ROOT / "layz" / "desktop.py")],
+    [str(ROOT / "layz" / "mac" / "desktop.py")],
     pathex=[str(ROOT)],
     datas=datas,
 )

@@ -27,6 +27,7 @@ class Manual:
 # Keyed by the slug in /manuais/<slug>. Only these files are ever served from docs.
 MANUALS = {
     "instalar": Manual("install.html", "LayZ-Install-PT.pdf"),
+    "instalar-windows": Manual("install-windows.html", "LayZ-Install-Windows-PT.pdf"),
     "primeiros-passos": Manual("getting-started.html", "LayZ-Getting-started-PT.pdf"),
     "telegram": Manual("telegram-pt.html", "LayZ-Telegram-setup-PT.pdf"),
     "telegram-en": Manual("telegram-en.html", "LayZ-Telegram-setup-EN.pdf"),

@@ -28,3 +28,8 @@ class KeepDisplayAwake:
             return
         self._process.terminate()
         self._process.wait(timeout=5)
+
+
+def report_activity() -> None:
+    """Nothing to do: pyautogui moves the pointer with mouse events, which macOS counts as the
+    user's input."""

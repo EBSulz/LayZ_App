@@ -1,3 +1,4 @@
+import random
 import time as clock_time
 from datetime import datetime
 from pathlib import Path
@@ -188,25 +189,31 @@ def telegram() -> FakeTelegram:
     return FakeTelegram()
 
 
-class FakeMac:
-    """Stands in for the macOS side: permissions, and the server's own exit."""
+class FakeSystem:
+    """Stands in for the operating system: permissions, screen units and the server's exit."""
 
     def __init__(self) -> None:
         self.permissions = {"accessibility": True, "input_monitoring": True}
         self.asked: list[str] = []
         self.exit_requested = False
+        self.scales_by_pixel_ratio = False  # True on Windows, False on macOS.
 
     def request_exit(self) -> None:
         self.exit_requested = True
 
-
-@pytest.fixture
-def mac() -> FakeMac:
-    return FakeMac()
+    def screen_scale(self, pixel_ratio: float) -> float:
+        return pixel_ratio if self.scales_by_pixel_ratio else 1.0
 
 
 @pytest.fixture
-def client(env_path: Path, click_pad: ClickPad, telegram: FakeTelegram, mac: FakeMac) -> TestClient:
+def system() -> FakeSystem:
+    return FakeSystem()
+
+
+@pytest.fixture
+def client(
+    env_path: Path, click_pad: ClickPad, telegram: FakeTelegram, system: FakeSystem
+) -> TestClient:
     log_buffer = LogBuffer(10)
     runner = make_runner(env_path, click_pad=click_pad)
     app = create_app(
@@ -216,9 +223,10 @@ def client(env_path: Path, click_pad: ClickPad, telegram: FakeTelegram, mac: Fak
         log_buffer,
         allowed_hosts={HOST},
         telegram_client=telegram,
-        request_exit=mac.request_exit,
-        check_permissions=lambda: dict(mac.permissions),
-        ask_permission=mac.asked.append,
+        request_exit=system.request_exit,
+        check_permissions=lambda: dict(system.permissions),
+        ask_permission=system.asked.append,
+        screen_scale=system.screen_scale,
     )
     with TestClient(app, base_url=f"http://{HOST}") as test_client:
         yield test_client
@@ -330,34 +338,34 @@ def test_buttons_drive_layz_and_status_follows(client: TestClient) -> None:
     assert client.post("/api/stop", headers=PAGE_ORIGIN).status_code == 200
 
 
-def test_status_reports_missing_permissions(client: TestClient, mac: FakeMac) -> None:
-    mac.permissions["input_monitoring"] = False
+def test_status_reports_missing_permissions(client: TestClient, system: FakeSystem) -> None:
+    system.permissions["input_monitoring"] = False
 
     permissions = client.get("/api/status").json()["permissions"]
 
     assert permissions == {"accessibility": True, "input_monitoring": False}
 
 
-def test_the_page_can_ask_for_each_known_permission(client: TestClient, mac: FakeMac) -> None:
+def test_the_page_can_ask_for_each_known_permission(client: TestClient, system: FakeSystem) -> None:
     for permission in ("accessibility", "input_monitoring"):
         assert client.post(f"/api/permissions/{permission}", headers=PAGE_ORIGIN).status_code == 200
 
     assert client.post("/api/permissions/camera", headers=PAGE_ORIGIN).status_code == 404
-    assert mac.asked == ["accessibility", "input_monitoring"]
+    assert system.asked == ["accessibility", "input_monitoring"]
 
 
-def test_quit_asks_the_server_to_exit(client: TestClient, mac: FakeMac) -> None:
+def test_quit_asks_the_server_to_exit(client: TestClient, system: FakeSystem) -> None:
     response = client.post("/api/quit", headers=PAGE_ORIGIN)
 
     assert response.json() == {"message": "LayZ is closing."}
-    assert mac.exit_requested
+    assert system.exit_requested
 
 
-def test_quit_from_another_site_is_refused(client: TestClient, mac: FakeMac) -> None:
+def test_quit_from_another_site_is_refused(client: TestClient, system: FakeSystem) -> None:
     response = client.post("/api/quit", headers={"Origin": "http://evil.example"})
 
     assert response.status_code == 403
-    assert not mac.exit_requested
+    assert not system.exit_requested
 
 
 def test_commands_without_a_session_are_conflicts(client: TestClient) -> None:
@@ -405,6 +413,46 @@ def test_the_page_confirms_clicks_that_land_on_it(client: TestClient, click_pad:
 
     assert response.status_code == 200
     assert click_pad.wait_for_click_to_land(0)
+
+
+def test_page_pixels_become_screen_pixels_with_the_display_scale(
+    client: TestClient, click_pad: ClickPad, system: FakeSystem
+) -> None:
+    system.scales_by_pixel_ratio = True
+    report = {
+        "window": {"x": -8, "y": -8, "width": 1296, "height": 736},
+        "areas": [{"x": 24, "y": 120, "width": 200, "height": 400}],
+        "problem": None,
+        "pixel_ratio": 1.5,
+    }
+
+    client.put("/api/click-area", json=report, headers=PAGE_ORIGIN)
+    x, y = click_pad.pick_point(random.Random(0))
+    click_pad.expect_click(x, y)
+    client.post(
+        "/api/click-landed",
+        json={"x": x / 1.5, "y": y / 1.5, "pixel_ratio": 1.5},
+        headers=PAGE_ORIGIN,
+    )
+
+    assert click_pad.is_page_window(Rect(-12, -12, 1944, 1104))
+    assert 36 <= x <= 336 and 180 <= y <= 780
+    assert click_pad.wait_for_click_to_land(0)
+
+
+def test_screen_points_need_no_scale_on_macos(
+    client: TestClient, click_pad: ClickPad, system: FakeSystem
+) -> None:
+    report = {
+        "window": {"x": 0, "y": 25, "width": 1440, "height": 875},
+        "areas": [{"x": 24, "y": 120, "width": 200, "height": 400}],
+        "problem": None,
+        "pixel_ratio": 2,
+    }
+
+    client.put("/api/click-area", json=report, headers=PAGE_ORIGIN)
+
+    assert click_pad.is_page_window(Rect(0, 25, 1440, 875))
 
 
 def test_pairing_saves_the_chat_id_of_whoever_sends_the_code(

@@ -22,7 +22,7 @@ class TelegramSettings:
 
 @dataclass(frozen=True)
 class Settings:
-    telegram: TelegramSettings | None  # None: no phone control; LayZ runs from the Mac only.
+    telegram: TelegramSettings | None  # None: no phone control; LayZ runs from the computer only.
     timezone: ZoneInfo
     stop_at: time
     stop_jitter_minutes: int

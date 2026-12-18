@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from layz.site_export import BASE_PATH, DOWNLOAD_URL, export_site
+from layz.site_export import BASE_PATH, MAC_DOWNLOAD_URL, WINDOWS_DOWNLOAD_URL, export_site
 
 LINK = re.compile(r'(?:href|src)="([^"#]+)')
 
@@ -37,16 +37,18 @@ def test_every_link_inside_the_site_reaches_a_file(site: Path) -> None:
     assert broken == []
 
 
-def test_the_home_page_offers_the_download_instead_of_the_panel(site: Path) -> None:
+def test_the_home_page_offers_the_downloads_instead_of_the_panel(site: Path) -> None:
     home = (site / "index.html").read_text()
 
-    assert f'href="{DOWNLOAD_URL}">Baixar para Mac</a>' in home
+    assert f'href="{MAC_DOWNLOAD_URL}">Baixar para Mac</a>' in home
+    assert f'href="{WINDOWS_DOWNLOAD_URL}">Baixar para Windows</a>' in home
+    assert 'id="baixar"' in home
     assert "Abrir o Painel" not in home
     assert 'data-site="public"' in home
 
 
-def test_the_top_bar_links_to_the_download_and_not_to_the_panel(site: Path) -> None:
+def test_the_top_bar_links_to_the_downloads_and_not_to_the_panel(site: Path) -> None:
     for page in pages(site):
         nav = re.search(r'<nav class="site-nav".*?</nav>', page.read_text()).group(0)
-        assert DOWNLOAD_URL in nav
+        assert f'href="{BASE_PATH}/#baixar"' in nav
         assert "Painel" not in nav

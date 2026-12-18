@@ -2,6 +2,8 @@ import random
 
 import pyautogui
 
+from layz.system import report_activity
+
 
 def move_to_random_point(rng: random.Random) -> None:
     """Glide the pointer to a random point in the middle of the main screen.
@@ -13,3 +15,4 @@ def move_to_random_point(rng: random.Random) -> None:
     x = rng.randint(width // 4, width * 3 // 4)
     y = rng.randint(height // 4, height * 3 // 4)
     pyautogui.moveTo(x, y, duration=round(rng.uniform(1, 8), 2))
+    report_activity()

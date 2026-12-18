@@ -11,10 +11,9 @@ from layz.clicks import Clicker
 from layz.commands import HELP, handle_command
 from layz.config import Settings
 from layz.controller import Controller, State
-from layz.keep_awake import KeepDisplayAwake
 from layz.mouse import move_to_random_point
 from layz.schedule import pick_stop_deadline
-from layz.screen import is_screen_locked, window_at
+from layz.system import KeepDisplayAwake, is_screen_locked, window_at
 from layz.telegram_api import TelegramClient
 
 logger = logging.getLogger(__name__)
@@ -67,7 +66,7 @@ class Session:
         if self._bot is not None:
             self._bot.start()
         else:
-            logger.info("No Telegram set up: control LayZ from this Mac only.")
+            logger.info("No Telegram set up: control LayZ from this computer only.")
         self._notify(f"LayZ started.\n{self.controller.status()}\n\n{HELP}")
         logger.info("LayZ started. Auto-stop at %s. Press ESC to quit.", f"{self._deadline:%H:%M}")
         try:
@@ -75,7 +74,7 @@ class Session:
             with KeepDisplayAwake():
                 _move_until_stopped(self.controller, self._rng, self._clicker)
         except KeyboardInterrupt:
-            self.controller.stop("Ctrl+C on the Mac")
+            self.controller.stop("Ctrl+C in the terminal")
         finally:
             self._esc_listener.stop()
             self._notify(f"LayZ stopped: {self.controller.stop_reason}.")
@@ -118,4 +117,4 @@ def _move_until_stopped(
 
 def _stop_on_esc(controller: Controller, key: keyboard.Key | keyboard.KeyCode | None) -> None:
     if key == keyboard.Key.esc:
-        controller.stop("ESC pressed on the Mac")
+        controller.stop("ESC pressed")

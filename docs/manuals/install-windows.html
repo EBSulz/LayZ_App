@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayZ: instalar no Windows</title>
+<link rel="stylesheet" href="guide.css">
+<style>
+  /* Simplified sketches of Windows screens. Fixed colors, like the real ones. */
+  .sketch { font-size: 9pt; line-height: 1.4; margin: 0 auto; }
+  .smartscreen {
+    width: 300px; min-height: 230px; padding: 16px 18px; background: #0f5fa8; color: #fff;
+    display: flex; flex-direction: column; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.4);
+  }
+  .smartscreen strong { font-size: 13pt; font-weight: 400; margin-bottom: 10px; }
+  .smartscreen p { margin: 0 0 8px; }
+  .smartscreen .link { text-decoration: underline; }
+  .smartscreen .details { margin-top: 4px; }
+  .smartscreen .buttons { margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; }
+  .win-button {
+    display: inline-block; padding: 4px 14px; border: 1px solid #fff; white-space: nowrap;
+  }
+  .win-button.default { background: #fff; color: #0f5fa8; font-weight: 600; }
+  .pick { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .note { text-align: center; color: var(--muted); font-size: 9pt; }
+  /* Shadows print as gray boxes in PDF viewers. */
+  @media print { .smartscreen { box-shadow: none; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>LayZ: instalar no Windows</h1>
+<p class="manual-actions screen-only"><a href="/manuais/instalar-windows.pdf">Baixar PDF</a></p>
+<p class="subtitle">Baixar e abrir pela primeira vez. Cerca de 3 minutos, uma vez só.</p>
+
+<p>O LayZ para Windows é um arquivo só, o <code>LayZ.exe</code>: não tem instalação, você baixa e
+abre. Só a primeira abertura pede atenção. O LayZ é gratuito e não tem a assinatura digital paga
+que o Windows reconhece, então o Windows e o navegador pedem que você confirme que quer usá-lo.
+Este manual mostra cada clique.</p>
+
+<div class="box info">
+  <strong>Você precisa de:</strong> Windows 10 ou 11 de 64 bits e um navegador. Não precisa
+  instalar mais nada: o LayZ já vem com tudo dentro.
+</div>
+<div class="box warn">
+  <strong>Computador da empresa?</strong> Use o LayZ dentro das regras da sua empresa. Em muitos
+  computadores gerenciados pela TI, programas sem assinatura ficam bloqueados. Nesse caso, fale
+  com a sua TI.
+</div>
+
+<h2><span class="step-number">1</span>Baixe</h2>
+<p>No site do LayZ, clique em <strong>Baixar para Windows</strong>. O navegador baixa o arquivo
+<code>LayZ.exe</code>, normalmente para a pasta <strong>Downloads</strong>.</p>
+<p>Como o arquivo é pouco baixado, o navegador pode avisar que ele não é baixado com frequência,
+em vez de terminar o download:</p>
+<ul>
+  <li><strong>Edge:</strong> na lista de downloads, clique em <strong>…</strong> →
+      <strong>Manter</strong>. Se aparecer mais um aviso, clique em <strong>Mostrar mais</strong>
+      → <strong>Manter assim mesmo</strong>.</li>
+  <li><strong>Chrome:</strong> na lista de downloads, clique em <strong>Baixar arquivo
+      suspeito</strong> (ou em <strong>Manter</strong>).</li>
+</ul>
+
+<h2><span class="step-number">2</span>Guarde num lugar fixo</h2>
+<p>Mova o <code>LayZ.exe</code> da pasta Downloads para uma pasta que você não vá limpar, como
+<strong>Documentos</strong>. Para achar o LayZ fácil no dia a dia, clique nele com o botão
+direito e escolha <strong>Fixar em Iniciar</strong>. No Windows 11, essa opção pode estar em
+<strong>Mostrar mais opções</strong>.</p>
+
+<h2><span class="step-number">3</span>Abra pela primeira vez</h2>
+<p>Dê dois cliques no <code>LayZ.exe</code>. Na primeira vez, o Windows não abre o programa e
+mostra a tela azul <strong>O Windows protegeu o computador</strong>.</p>
+<ol>
+  <li>Clique em <strong>Mais informações</strong>.</li>
+  <li>Aparece o nome do programa, <code>LayZ.exe</code>, e o botão <strong>Executar assim
+      mesmo</strong>. Clique nele.</li>
+</ol>
+<div class="figures">
+  <figure>
+    <div class="sketch smartscreen">
+      <strong>O Windows protegeu o computador</strong>
+      <p>O Microsoft Defender SmartScreen impediu a inicialização de um aplicativo não
+        reconhecido…</p>
+      <p><span class="link pick">Mais informações</span></p>
+      <div class="buttons"><span class="win-button">Não executar</span></div>
+    </div>
+    <figcaption>Primeiro, clique em <strong>Mais informações</strong>.</figcaption>
+  </figure>
+  <figure>
+    <div class="sketch smartscreen">
+      <strong>O Windows protegeu o computador</strong>
+      <p>O Microsoft Defender SmartScreen impediu a inicialização de um aplicativo não
+        reconhecido…</p>
+      <p class="details">Aplicativo: LayZ.exe<br>Editor: Editor desconhecido</p>
+      <div class="buttons">
+        <span class="win-button pick">Executar assim mesmo</span>
+        <span class="win-button default">Não executar</span>
+      </div>
+    </div>
+    <figcaption>Depois, clique em <strong>Executar assim mesmo</strong>.</figcaption>
+  </figure>
+</div>
+<p>O LayZ não tem janela própria: depois de alguns segundos, ele abre o <strong>Painel</strong>
+no navegador. Daí em diante, ele abre direto, sem aviso.</p>
+<p class="note">Ilustrações simplificadas: no seu computador, os textos e o visual mudam um pouco
+com a versão do Windows.</p>
+
+<h2><span class="step-number">4</span>Pronto</h2>
+<p>No Windows não há permissões para dar: o LayZ já pode mexer o mouse, clicar e ouvir o ESC.
+Agora é só usar. O manual de <strong>primeiros passos</strong> mostra como ajustar o horário,
+iniciar, pausar e parar.</p>
+<ul>
+  <li><strong>Para abrir o Painel no dia a dia:</strong> abra o LayZ pelo menu Iniciar ou com
+      dois cliques no <code>LayZ.exe</code>. Se o LayZ já estiver aberto, isso só abre o Painel
+      de novo.</li>
+  <li><strong>Para fechar o LayZ:</strong> no Painel, clique em <strong>Sair do LayZ</strong>.
+      Fechar a aba do navegador não fecha o LayZ.</li>
+</ul>
+
+<h2>Atualizar para uma versão nova</h2>
+<ol>
+  <li>No Painel, clique em <strong>Sair do LayZ</strong>.</li>
+  <li>Baixe o <code>LayZ.exe</code> novo e ponha no lugar do antigo, na mesma pasta. Escolha
+      <strong>Substituir</strong>.</li>
+  <li>Abra o LayZ. O Windows pode mostrar o aviso do passo 3 de novo.</li>
+</ol>
+<p>As suas configurações continuam: elas ficam fora do <code>LayZ.exe</code>.</p>
+
+<h2>Desinstalar</h2>
+<ol>
+  <li>No Painel, clique em <strong>Sair do LayZ</strong>.</li>
+  <li>Apague o <code>LayZ.exe</code>. Se ele estiver fixado em Iniciar, clique nele com o botão
+      direito → <strong>Desafixar de Iniciar</strong>.</li>
+  <li>Para apagar também as configurações e o log, digite <code>%APPDATA%</code> na barra de
+      endereço do Explorador de Arquivos e apague a pasta <strong>LayZ</strong>. Depois, faça o
+      mesmo com <code>%LOCALAPPDATA%</code>.</li>
+</ol>
+
+<h2>Se algo der errado</h2>
+<table>
+  <tr><th>O que acontece</th><th>O que fazer</th></tr>
+  <tr><td>Não aparece <em>Executar assim mesmo</em>, ou o Windows diz que a TI bloqueou o
+          programa.</td>
+      <td>O computador é gerenciado pela empresa, e a TI não permite programas sem assinatura.
+          Fale com a TI.</td></tr>
+  <tr><td>O antivírus apagou ou bloqueou o <code>LayZ.exe</code>.</td>
+      <td>Programas feitos em Python às vezes levam um falso alarme. No seu computador, abra
+          <strong>Segurança do Windows → Proteção contra vírus e ameaças → Histórico de
+          proteção</strong>, escolha o LayZ e clique em <strong>Permitir</strong>. No computador
+          da empresa, fale com a TI.</td></tr>
+  <tr><td>O Painel não abriu.</td>
+      <td>Espere uns 10 segundos: a primeira abertura é mais lenta. Depois, abra o
+          <code>LayZ.exe</code> de novo, ou abra <code>http://localhost:8765/app</code> no
+          navegador.</td></tr>
+  <tr><td>Os cliques são pulados e o Painel diz que o zoom não está em 100%.</td>
+      <td>Volte o zoom do navegador para 100%: aperte <strong>Ctrl</strong> e
+          <strong>0</strong>.</td></tr>
+  <tr><td>Com dois monitores, os cliques são pulados.</td>
+      <td>Deixe a janela do Painel no monitor principal.</td></tr>
+</table>
+
+</main>
+</body>
+</html>

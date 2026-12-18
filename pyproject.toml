@@ -1,7 +1,7 @@
 [project]
 name = "layz"
-version = "0.1.0"
-description = "Keeps your Mac active while you work away from the keyboard, so you do not show as away."
+version = "0.2.0"
+description = "Keeps your computer active while you work away from the keyboard, so you do not show as away."
 license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
@@ -11,6 +11,7 @@ dependencies = [
     "pyobjc-framework-quartz>=12.0; sys_platform == 'darwin'",
     "requests>=2.32",
     "segno>=1.6.6",
+    "tzdata>=2026.6 ; sys_platform == 'win32'",
     "uvicorn>=0.58.0",
 ]
 

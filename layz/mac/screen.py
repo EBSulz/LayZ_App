@@ -8,6 +8,11 @@ SEE_THROUGH_OWNERS = {"Dock"}
 MIN_VISIBLE_ALPHA = 0.05
 
 
+def page_scale(pixel_ratio: float) -> float:
+    """Screen points per page pixel: at 100% zoom, the browser measures in points too."""
+    return 1.0
+
+
 def is_screen_locked() -> bool:
     session = Quartz.CGSessionCopyCurrentDictionary()
     return bool(session and session.get("CGSSessionScreenIsLocked", False))

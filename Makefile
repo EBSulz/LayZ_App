@@ -20,6 +20,7 @@ PRINT_PDF = "$(CHROME)" --headless=new --disable-gpu --no-pdf-header-footer
 
 docs-pdf:
 	$(PRINT_PDF) --print-to-pdf=docs/LayZ-Install-PT.pdf "file://$(CURDIR)/$(MANUALS_DIR)/install.html"
+	$(PRINT_PDF) --print-to-pdf=docs/LayZ-Install-Windows-PT.pdf "file://$(CURDIR)/$(MANUALS_DIR)/install-windows.html"
 	$(PRINT_PDF) --print-to-pdf=docs/LayZ-Getting-started-PT.pdf "file://$(CURDIR)/$(MANUALS_DIR)/getting-started.html"
 	$(PRINT_PDF) --print-to-pdf=docs/LayZ-Telegram-setup-PT.pdf "file://$(CURDIR)/$(MANUALS_DIR)/telegram-pt.html"
 	$(PRINT_PDF) --print-to-pdf=docs/LayZ-Telegram-setup-EN.pdf "file://$(CURDIR)/$(MANUALS_DIR)/telegram-en.html"
@@ -28,7 +29,7 @@ docs-pdf:
 
 # LayZ.app for Macs with Apple silicon, with Python and every package inside.
 app:
-	uv run pyinstaller packaging/LayZ.spec --noconfirm --clean --distpath dist --workpath build/pyinstaller
+	uv run pyinstaller packaging/LayZ-mac.spec --noconfirm --clean --distpath dist --workpath build/pyinstaller
 
 # The download: a disk image with LayZ.app and a shortcut to Applications to drag it into.
 dmg: app

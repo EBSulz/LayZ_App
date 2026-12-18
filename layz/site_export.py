@@ -1,7 +1,7 @@
 """Exports the public website, the home page and the manuals, as plain files for GitHub Pages.
 
-LayZ runs on each person's Mac, so the website has no control panel: where the local site
-opens the panel, the public one offers the download of LayZ.app.
+LayZ runs on each person's computer, so the website has no control panel: where the local
+site opens the panel, the public one offers the downloads for Mac and Windows.
 
 Usage: python -m layz.site_export OUT_DIR
 """
@@ -22,17 +22,21 @@ from layz.ui.site import (
 )
 
 REPO_URL = "https://github.com/EBSulz/LayZ_App"
-DOWNLOAD_URL = f"{REPO_URL}/releases/latest/download/LayZ.dmg"
+MAC_DOWNLOAD_URL = f"{REPO_URL}/releases/latest/download/LayZ.dmg"
+WINDOWS_DOWNLOAD_URL = f"{REPO_URL}/releases/latest/download/LayZ.exe"
 # GitHub Pages serves a project's site under the project's name.
 BASE_PATH = "/LayZ_App"
 
 PUBLIC_NAV_LINKS: NavLinks = (
     ("home", "/", "Início"),
     ("manuals", "/manuais", "Manuais"),
-    ("download", DOWNLOAD_URL, "Baixar"),
+    ("download", "/#baixar", "Baixar"),
 )
 PANEL_BUTTON = '<a class="button primary" href="/app">Abrir o Painel</a>'
-DOWNLOAD_BUTTON = f'<a class="button primary" href="{DOWNLOAD_URL}">Baixar para Mac</a>'
+DOWNLOAD_BUTTONS = (
+    f'<a class="button primary" href="{MAC_DOWNLOAD_URL}">Baixar para Mac</a>\n'
+    f'        <a class="button primary" href="{WINDOWS_DOWNLOAD_URL}">Baixar para Windows</a>'
+)
 
 
 def export_site(out_dir: Path, base_path: str = BASE_PATH) -> None:
@@ -58,7 +62,7 @@ def export_site(out_dir: Path, base_path: str = BASE_PATH) -> None:
 
 
 def public_page(page: str, base_path: str) -> str:
-    page = page.replace(PANEL_BUTTON, DOWNLOAD_BUTTON)
+    page = page.replace(PANEL_BUTTON, DOWNLOAD_BUTTONS)
     if 'href="/app"' in page:
         raise ValueError("A link to the control panel would be broken on the public website.")
     page = page.replace(
