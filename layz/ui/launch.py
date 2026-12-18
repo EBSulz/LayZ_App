@@ -70,7 +70,9 @@ def start_app(data_dir: Path, log_file: Path) -> tuple[uvicorn.Server, threading
     """
     data_dir.mkdir(parents=True, exist_ok=True)
     log_file.parent.mkdir(parents=True, exist_ok=True)
-    log_buffer = set_up_logging(RotatingFileHandler(log_file, maxBytes=1_000_000, backupCount=1))
+    log_buffer = set_up_logging(
+        RotatingFileHandler(log_file, maxBytes=1_000_000, backupCount=1, encoding="utf-8")
+    )
     server = build_server(data_dir / ".env", log_buffer)
     server_thread = threading.Thread(target=server.run, name="layz-server")
     server_thread.start()

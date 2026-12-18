@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from layz.click_pad import ClickPad, Rect
 from layz.config import SETTING_DEFAULTS, find_invalid_settings, with_defaults
 from layz.env_file import read_env_file, write_env_file
-from layz.system import PERMISSIONS, ask_for_permission, granted_permissions, page_scale
+from layz.system import ask_for_permission, granted_permissions, page_scale
 from layz.telegram_api import TelegramClient, TelegramError
 from layz.timezones import timezone_choices
 from layz.ui.log_buffer import LogBuffer
@@ -152,7 +152,7 @@ def create_app(
 
     @app.post("/api/permissions/{permission}")
     def ask_for_a_permission(permission: str) -> JSONResponse:
-        if permission not in PERMISSIONS:
+        if permission not in check_permissions():
             return JSONResponse({"detail": "Unknown permission."}, 404)
         ask_permission(permission)
         return JSONResponse({"message": "Turn LayZ on in the System Settings page that opened."})

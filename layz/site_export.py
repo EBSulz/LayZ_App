@@ -52,7 +52,7 @@ def export_site(out_dir: Path, base_path: str = BASE_PATH) -> None:
     for path, page in pages.items():
         target = out_dir / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(public_page(page, base_path))
+        target.write_text(public_page(page, base_path), encoding="utf-8")
 
     shutil.copytree(STATIC_DIR, out_dir / "static")
     shutil.copy(MANUALS_DIR / "guide.css", out_dir / "manuais" / "guide.css")

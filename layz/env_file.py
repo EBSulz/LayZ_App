@@ -12,7 +12,7 @@ def read_env_file(path: Path) -> dict[str, str]:
     if not path.exists():
         return {}
     values = {}
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         parsed = _parse_line(line)
         if parsed:
             key, value = parsed
@@ -26,7 +26,7 @@ def write_env_file(path: Path, values: Mapping[str, str]) -> None:
         if "\n" in value or "\r" in value:
             raise ValueError(f"{key} must fit on one line.")
 
-    lines = path.read_text().splitlines() if path.exists() else []
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     remaining = dict(values)
     for index, line in enumerate(lines):
         parsed = _parse_line(line)
@@ -36,7 +36,7 @@ def write_env_file(path: Path, values: Mapping[str, str]) -> None:
     lines += [f"{key}={value}" for key, value in remaining.items()]
 
     file_descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, NEW_FILE_MODE)
-    with os.fdopen(file_descriptor, "w") as env_file:
+    with os.fdopen(file_descriptor, "w", encoding="utf-8") as env_file:
         env_file.write("\n".join(lines) + "\n")
 
 

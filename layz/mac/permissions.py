@@ -11,8 +11,6 @@ from functools import cache
 import objc
 from Foundation import NSDictionary
 
-PERMISSIONS = ("accessibility", "input_monitoring")
-
 _PRIVACY_SETTINGS = "x-apple.systempreferences:com.apple.preference.security"
 _SETTINGS_URLS = {
     "accessibility": f"{_PRIVACY_SETTINGS}?Privacy_Accessibility",

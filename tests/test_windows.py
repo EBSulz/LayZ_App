@@ -8,13 +8,12 @@ import pytest
 
 from layz.click_pad import Rect
 from layz.windows import desktop
-from layz.windows.permissions import PERMISSIONS, granted_permissions
+from layz.windows.permissions import granted_permissions
 
 on_windows = pytest.mark.skipif(sys.platform != "win32", reason="calls the Windows API")
 
 
 def test_windows_asks_for_no_permission() -> None:
-    assert PERMISSIONS == ()
     assert granted_permissions() == {}
 
 

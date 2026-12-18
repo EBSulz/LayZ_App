@@ -1,4 +1,5 @@
 import stat
+import sys
 from pathlib import Path
 
 import pytest
@@ -28,6 +29,10 @@ def test_write_updates_in_place_and_appends_new_keys(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="Windows has no owner-only file mode; %APPDATA%, where the app keeps it, is per user",
+)
 def test_new_file_is_readable_by_its_owner_only(tmp_path: Path) -> None:
     env_path = tmp_path / ".env"
 

@@ -22,7 +22,7 @@ def pages(site: Path) -> list[Path]:
 def test_every_link_inside_the_site_reaches_a_file(site: Path) -> None:
     broken = []
     for page in pages(site):
-        for link in LINK.findall(page.read_text()):
+        for link in LINK.findall(page.read_text(encoding="utf-8")):
             if link.startswith(("http://", "https://", "mailto:")):
                 continue
             if link.startswith("/"):
@@ -38,7 +38,7 @@ def test_every_link_inside_the_site_reaches_a_file(site: Path) -> None:
 
 
 def test_the_home_page_offers_the_downloads_instead_of_the_panel(site: Path) -> None:
-    home = (site / "index.html").read_text()
+    home = (site / "index.html").read_text(encoding="utf-8")
 
     assert f'href="{MAC_DOWNLOAD_URL}">Baixar para Mac</a>' in home
     assert f'href="{WINDOWS_DOWNLOAD_URL}">Baixar para Windows</a>' in home
@@ -49,6 +49,8 @@ def test_the_home_page_offers_the_downloads_instead_of_the_panel(site: Path) -> 
 
 def test_the_top_bar_links_to_the_downloads_and_not_to_the_panel(site: Path) -> None:
     for page in pages(site):
-        nav = re.search(r'<nav class="site-nav".*?</nav>', page.read_text()).group(0)
+        nav = re.search(r'<nav class="site-nav".*?</nav>', page.read_text(encoding="utf-8")).group(
+            0
+        )
         assert f'href="{BASE_PATH}/#baixar"' in nav
         assert "Painel" not in nav

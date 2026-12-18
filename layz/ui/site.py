@@ -37,11 +37,13 @@ MANUALS = {
 
 
 def site_page(file_name: str, section: str, nav_links: NavLinks = NAV_LINKS) -> str:
-    return with_site_nav((PAGES_DIR / file_name).read_text(), section, nav_links)
+    return with_site_nav((PAGES_DIR / file_name).read_text(encoding="utf-8"), section, nav_links)
 
 
 def manual_page(manual: Manual, nav_links: NavLinks = NAV_LINKS) -> str:
-    return with_site_nav((MANUALS_DIR / manual.page).read_text(), "manuals", nav_links)
+    return with_site_nav(
+        (MANUALS_DIR / manual.page).read_text(encoding="utf-8"), "manuals", nav_links
+    )
 
 
 def with_site_nav(page: str, section: str, nav_links: NavLinks = NAV_LINKS) -> str:
